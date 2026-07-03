@@ -1,0 +1,2762 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<title>משחקים לגיל הזהב</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6f8;
+    --bg-grad:radial-gradient(1200px 600px at 50% -10%, #eaf3f5 0%, #f4f6f8 55%);
+    --card:#ffffff;
+    --ink:#1c2a33;
+    --muted:#5f7180;
+    --accent:#1f7a8c;
+    --accent-2:#2a93a8;
+    --accent-dark:#134a57;
+    --warm:#e8923f;
+    --warm-dark:#c5731f;
+    --line:#e6e9ee;
+    --line-2:#d6dbe2;
+    --good:#37a05c;
+    --good-dark:#2a7e48;
+    --red:#d8463b;
+    --gold:#e6a82e;
+    --shadow-sm:0 2px 6px rgba(28,42,51,.08);
+    --shadow:0 10px 30px rgba(28,42,51,.10), 0 2px 8px rgba(28,42,51,.06);
+    --shadow-lg:0 22px 48px rgba(28,42,51,.16), 0 6px 16px rgba(28,42,51,.08);
+    --inset:inset 0 1px 0 rgba(255,255,255,.6);
+    --radius:22px;
+    --radius-sm:14px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Heebo","Segoe UI","Arial Hebrew",Arial,sans-serif;
+    background:var(--bg);
+    background:var(--bg-grad);
+    background-attachment:fixed;
+    color:var(--ink);
+    font-size:20px;
+    line-height:1.5;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
+
+  /* Header */
+  header.top{
+    text-align:center;
+    padding:26px 14px 8px;
+  }
+  header.top .logo{
+    font-size:clamp(30px,7vw,52px);
+    font-weight:800;
+    letter-spacing:-.5px;
+    margin:0;
+    color:var(--accent-dark);
+  }
+  header.top .logo .star{color:var(--warm)}
+  header.top p.sub{
+    font-size:clamp(18px,4vw,23px);
+    color:var(--muted);
+    margin:10px auto 0;
+    max-width:640px;
+  }
+  .ribbon{
+    display:inline-block;
+    margin-top:16px;
+    background:linear-gradient(180deg,#f0f9fa,#e1eff1);
+    color:var(--accent-dark);
+    border:1px solid #c8e2e6;
+    padding:9px 20px;
+    border-radius:999px;
+    font-size:17px;
+    font-weight:600;
+    box-shadow:var(--shadow-sm),var(--inset);
+  }
+
+  /* Game grid */
+  h2.section{
+    font-size:clamp(22px,5vw,30px);
+    margin:34px 4px 4px;
+    font-weight:800;
+    letter-spacing:-.3px;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+    gap:20px;
+    margin-top:20px;
+  }
+  .game-card{
+    position:relative;
+    background:linear-gradient(180deg,#ffffff,#fbfcfd);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:26px 18px 22px;
+    cursor:pointer;
+    text-align:center;
+    transition:transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s ease, border-color .18s;
+    box-shadow:var(--shadow);
+    display:flex;flex-direction:column;align-items:center;gap:12px;
+    overflow:hidden;
+  }
+  .game-card::before{
+    content:"";position:absolute;inset:0 0 auto 0;height:5px;
+    background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    opacity:0;transition:opacity .2s;
+  }
+  .game-card:hover,.game-card:focus-visible{
+    transform:translateY(-6px);
+    border-color:transparent;
+    box-shadow:var(--shadow-lg);
+    outline:none;
+  }
+  .game-card:hover::before,.game-card:focus-visible::before{opacity:1}
+  .game-card .emoji{
+    font-size:54px;line-height:1;
+    width:96px;height:96px;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 38%,#eef6f8,#e2eef0);
+    border-radius:50%;
+    box-shadow:inset 0 2px 6px rgba(255,255,255,.9), inset 0 -3px 8px rgba(28,42,51,.06), var(--shadow-sm);
+    transition:transform .2s cubic-bezier(.2,.8,.2,1);
+  }
+  .game-card:hover .emoji{transform:scale(1.08) rotate(-3deg)}
+  .game-card .name{font-size:24px;font-weight:800;letter-spacing:-.2px}
+  .game-card .desc{font-size:16px;color:var(--muted);line-height:1.4}
+
+  /* Game screen */
+  .screen{display:none}
+  .screen.active{display:block;animation:fadeIn .3s ease}
+  #home.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .game-head{
+    display:flex;align-items:center;gap:14px;
+    flex-wrap:wrap;
+    margin:8px 0 6px;
+  }
+  .back-btn{
+    background:linear-gradient(180deg,#ef9d4e,var(--warm));
+    color:#fff;border:none;
+    font-size:20px;font-weight:800;
+    padding:14px 22px;border-radius:14px;
+    cursor:pointer;font-family:inherit;
+    box-shadow:0 4px 0 var(--warm-dark), var(--shadow-sm);
+    transition:transform .08s, box-shadow .08s, filter .15s;
+  }
+  .back-btn:hover{filter:brightness(1.04)}
+  .back-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--warm-dark)}
+  .game-title{font-size:clamp(24px,5vw,34px);font-weight:800;margin:0;letter-spacing:-.3px}
+
+  .panel{
+    background:linear-gradient(180deg,#ffffff,#fbfcfd);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:26px 24px;
+    box-shadow:var(--shadow);
+    margin-top:8px;
+  }
+  .status{
+    font-size:clamp(20px,4.5vw,26px);
+    font-weight:800;
+    text-align:center;
+    margin:2px 0 20px;
+    min-height:34px;
+    color:var(--accent-dark);
+    letter-spacing:-.2px;
+    transition:color .2s;
+  }
+  .record-line{text-align:center;font-size:19px;font-weight:700;color:var(--warm-dark);margin:-10px 0 18px}
+  .controls{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+  .btn{
+    background:linear-gradient(180deg,var(--accent-2),var(--accent));
+    color:#fff;border:none;
+    font-family:inherit;font-size:19px;font-weight:800;
+    padding:14px 26px;border-radius:14px;cursor:pointer;
+    box-shadow:0 4px 0 var(--accent-dark), var(--shadow-sm);
+    transition:transform .08s, box-shadow .08s, filter .15s;
+  }
+  .btn:hover{filter:brightness(1.05)}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--accent-dark)}
+  .btn.ghost{background:linear-gradient(180deg,#fff,#eef2f5);color:var(--accent-dark);box-shadow:0 4px 0 #d3dce1, var(--shadow-sm)}
+  .btn.ghost:active{box-shadow:0 1px 0 #d3dce1}
+
+  .how{
+    margin-top:22px;
+    background:linear-gradient(180deg,#fbfaf6,#f7f4ed);
+    border:1px solid #ece6d8;
+    border-radius:16px;padding:18px 22px;
+    position:relative;
+  }
+  .how::before{
+    content:"💡";position:absolute;top:-14px;inset-inline-start:20px;
+    background:var(--card);width:34px;height:34px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:18px;
+    box-shadow:var(--shadow-sm);border:1px solid #ece6d8;
+  }
+  .how h3{margin:4px 0 10px;font-size:20px;color:var(--accent-dark);font-weight:800}
+  .how p,.how li{font-size:18px;color:#45555f;line-height:1.6}
+
+  /* ===== Connect 4 ===== */
+  .c4-board{
+    background:linear-gradient(160deg,var(--accent-2),var(--accent-dark));
+    border-radius:22px;padding:16px;
+    display:grid;grid-template-columns:repeat(7,1fr);gap:8px;
+    max-width:520px;margin:0 auto;touch-action:manipulation;
+    box-shadow:var(--shadow-lg), inset 0 2px 6px rgba(255,255,255,.18), inset 0 -6px 14px rgba(0,0,0,.22);
+  }
+  .c4-cell{
+    aspect-ratio:1/1;
+    background:radial-gradient(circle at 38% 32%,#0e3640,#0a2a32);
+    border-radius:50%;
+    cursor:pointer;border:none;
+    box-shadow:inset 0 3px 7px rgba(0,0,0,.5), inset 0 -2px 4px rgba(255,255,255,.06);
+    transition:transform .1s;
+  }
+  .c4-cell:hover{transform:scale(.96)}
+  .c4-cell.red{background:radial-gradient(circle at 34% 28%,#ff8d82,#e0463a 62%,#b8362c);box-shadow:inset 0 2px 5px rgba(255,255,255,.45), inset 0 -4px 8px rgba(0,0,0,.35), var(--shadow-sm);animation:dropIn .3s cubic-bezier(.34,1.56,.64,1)}
+  .c4-cell.yellow{background:radial-gradient(circle at 34% 28%,#ffe886,#f2c12e 62%,#d39e1c);box-shadow:inset 0 2px 5px rgba(255,255,255,.55), inset 0 -4px 8px rgba(0,0,0,.28), var(--shadow-sm);animation:dropIn .3s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes dropIn{from{transform:translateY(-40px);opacity:.4}to{transform:none;opacity:1}}
+
+  /* ===== generic square board ===== */
+  .board-sq{margin:0 auto;touch-action:manipulation}
+
+  /* Tic tac toe */
+  .ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:360px;margin:0 auto}
+  .ttt button{
+    aspect-ratio:1/1;font-size:64px;font-weight:800;
+    border:1px solid var(--line);
+    background:linear-gradient(180deg,#fff,#f4f7f9);
+    border-radius:18px;
+    cursor:pointer;font-family:inherit;line-height:1;
+    box-shadow:var(--shadow-sm), var(--inset);
+    transition:transform .1s, box-shadow .15s;
+  }
+  .ttt button:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+  .ttt button.x{color:var(--accent);text-shadow:0 2px 4px rgba(31,122,140,.25)}
+  .ttt button.o{color:var(--warm);text-shadow:0 2px 4px rgba(232,146,63,.25)}
+
+  /* Memory */
+  .mem{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:440px;margin:0 auto;perspective:700px}
+  .mem .card{
+    aspect-ratio:1/1;font-size:44px;border-radius:16px;border:none;cursor:pointer;
+    background:linear-gradient(150deg,var(--accent-2),var(--accent-dark));
+    color:transparent;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:var(--shadow-sm), inset 0 2px 4px rgba(255,255,255,.2), inset 0 -3px 6px rgba(0,0,0,.18);
+    transition:transform .25s cubic-bezier(.2,.8,.2,1), background .2s;
+    position:relative;
+  }
+  .mem .card::after{content:"?";color:rgba(255,255,255,.55);font-size:34px;font-weight:800}
+  .mem .card:hover{transform:translateY(-3px)}
+  .mem .card.flipped{background:linear-gradient(180deg,#fff,#f1f5f7);color:var(--ink);box-shadow:var(--shadow), inset 0 0 0 2px var(--accent)}
+  .mem .card.flipped::after{content:""}
+  .mem .card.matched{background:linear-gradient(180deg,#eafaf0,#dcf2e5);color:var(--good-dark);box-shadow:inset 0 0 0 2px var(--good), var(--shadow-sm)}
+  .mem .card.matched::after{content:""}
+
+  /* Checkers / draughts */
+  .dmk{
+    display:grid;grid-template-columns:repeat(8,1fr);
+    width:min(480px,92vw);margin:0 auto;
+    border:10px solid #5b3c22;
+    border-radius:10px;overflow:hidden;
+    box-shadow:var(--shadow-lg), inset 0 0 0 2px rgba(0,0,0,.2);
+    background:#5b3c22;
+  }
+  .dmk .sq{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+  .dmk .sq.light{background:linear-gradient(135deg,#f3e6c8,#e8d6ad)}
+  .dmk .sq.dark{background:linear-gradient(135deg,#a4774a,#8a5e34)}
+  .dmk .sq.sel{box-shadow:inset 0 0 0 4px #ffd84d}
+  .dmk .sq.move::after{content:"";width:26%;height:26%;border-radius:50%;background:rgba(255,255,255,.6);box-shadow:0 0 8px rgba(255,255,255,.5)}
+  .dmk .piece{width:74%;height:74%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;transition:transform .12s}
+  .dmk .sq:hover .piece{transform:scale(1.06)}
+  .dmk .piece.r{background:radial-gradient(circle at 34% 28%,#ff8d82,#cf3a2f 60%,#a82e25);box-shadow:0 3px 6px rgba(0,0,0,.4), inset 0 2px 4px rgba(255,255,255,.4), inset 0 -3px 6px rgba(0,0,0,.3)}
+  .dmk .piece.b{background:radial-gradient(circle at 34% 28%,#6a7682,#283038 60%,#171d23);box-shadow:0 3px 6px rgba(0,0,0,.4), inset 0 2px 4px rgba(255,255,255,.25), inset 0 -3px 6px rgba(0,0,0,.35)}
+  .dmk .king{color:#ffd84d;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+
+  /* Snake & ladders style / dice game */
+  .dice-area{text-align:center}
+  .dice{font-size:96px;margin:10px;display:inline-block;filter:drop-shadow(0 6px 10px rgba(28,42,51,.2));transition:transform .2s}
+  .dice.roll{animation:diceRoll .5s ease}
+  @keyframes diceRoll{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.2)}100%{transform:rotate(360deg) scale(1)}}
+  .track{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;max-width:560px;margin:14px auto}
+  .track .cell{
+    width:46px;height:46px;border-radius:12px;
+    background:linear-gradient(180deg,#fff,#eef2f5);
+    border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;position:relative;
+    color:var(--muted);
+    box-shadow:var(--shadow-sm);
+  }
+  .track .cell .tok{position:absolute;font-size:26px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+
+  /* Word / hangman */
+  .hang-word{font-size:clamp(34px,9vw,56px);letter-spacing:10px;text-align:center;font-weight:800;margin:14px 0;color:var(--accent-dark)}
+  .keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;max-width:560px;margin:0 auto}
+  .keys button{
+    font-size:22px;font-weight:800;padding:12px 0;border-radius:12px;border:1px solid var(--line);
+    background:linear-gradient(180deg,#fff,#f3f6f8);cursor:pointer;font-family:inherit;
+    box-shadow:var(--shadow-sm), var(--inset);transition:transform .1s, box-shadow .15s, background .15s;
+  }
+  .keys button:hover:not(:disabled){transform:translateY(-2px);box-shadow:var(--shadow)}
+  .keys button:disabled{opacity:.32;cursor:default;box-shadow:none}
+  .hang-pic{font-size:74px;text-align:center;min-height:90px;filter:drop-shadow(0 4px 6px rgba(28,42,51,.15))}
+
+  /* Difficulty selector (shared) */
+  .diff-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 0 18px}
+  .diff-btn{font-family:inherit;font-size:18px;font-weight:800;cursor:pointer;padding:10px 22px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,#fff,#f4f7f9);color:var(--accent-dark);box-shadow:var(--shadow-sm),var(--inset);transition:transform .1s,box-shadow .15s}
+  .diff-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+  .diff-btn.active{background:linear-gradient(180deg,var(--warm),var(--warm-dark));color:#fff;border-color:transparent;box-shadow:0 4px 0 var(--warm-dark),var(--shadow-sm)}
+
+  /* Simon */
+  .simon{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:360px;margin:0 auto;padding:20px;background:radial-gradient(circle,#222c33,#161d22);border-radius:50%;aspect-ratio:1/1;box-shadow:var(--shadow-lg)}
+  .simon button{aspect-ratio:1/1;border:none;cursor:pointer;opacity:.55;transition:opacity .15s,transform .1s,box-shadow .15s;box-shadow:inset 0 -4px 10px rgba(0,0,0,.3)}
+  .simon button:nth-child(1){border-radius:100% 0 0 0}
+  .simon button:nth-child(2){border-radius:0 100% 0 0}
+  .simon button:nth-child(3){border-radius:0 0 0 100%}
+  .simon button:nth-child(4){border-radius:0 0 100% 0}
+  .simon button.lit{opacity:1;transform:scale(1.02);box-shadow:0 0 30px currentColor, inset 0 -4px 10px rgba(0,0,0,.2)}
+  .simon .g{background:#2fbf6b;color:#2fbf6b}
+  .simon .r{background:#e8473b;color:#e8473b}
+  .simon .y{background:#f5c531;color:#f5c531}
+  .simon .bl{background:#2a93c4;color:#2a93c4}
+
+  /* Logo mark */
+  .logo-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .logo-mark{width:min(320px,80vw);height:auto;display:block;filter:drop-shadow(0 6px 14px rgba(28,42,51,.12))}
+
+  /* Solitaire */
+  .sol-board{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;max-width:560px;margin:0 auto}
+  .sol-col{min-height:130px;background:rgba(31,122,140,.08);border:1px dashed #b7ccd1;border-radius:12px;padding:5px;display:flex;flex-direction:column}
+  .pcard{
+    height:54px;border-radius:9px;border:1px solid #cdd6dd;
+    background:linear-gradient(180deg,#fff,#f6f8f9);
+    margin-bottom:-30px;display:flex;align-items:flex-start;justify-content:space-between;
+    padding:5px 8px;font-size:19px;font-weight:800;cursor:pointer;position:relative;
+    box-shadow:0 2px 5px rgba(28,42,51,.18);
+  }
+  .pcard:last-child{margin-bottom:0}
+  .pcard.red{color:var(--red)}.pcard.black{color:#1c2a33}
+  .pcard.down{background:repeating-linear-gradient(45deg,#3a6ea5,#3a6ea5 6px,#345f8e 6px,#345f8e 12px);color:transparent;border-color:#27517a}
+  .pcard.sel{outline:3px solid var(--gold);outline-offset:-1px;box-shadow:0 4px 10px rgba(28,42,51,.28)}
+  .sol-top{display:flex;gap:9px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
+  .sol-slot{width:56px;height:76px;border:2px dashed #b9c4cc;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;background:rgba(255,255,255,.5);box-shadow:var(--inset)}
+  .sol-slot.filled{border-style:solid;background:linear-gradient(180deg,#fff,#f6f8f9);box-shadow:var(--shadow-sm)}
+  .deck-btn{width:56px;height:76px;border-radius:11px;border:1px solid #27517a;background:repeating-linear-gradient(45deg,#3a6ea5,#3a6ea5 6px,#345f8e 6px,#345f8e 12px);color:#fff;font-size:26px;cursor:pointer;box-shadow:var(--shadow-sm)}
+
+  /* Chess */
+  .chess{display:grid;grid-template-columns:repeat(8,1fr);width:min(520px,94vw);margin:0 auto;border:10px solid #3a2c20;border-radius:10px;overflow:hidden;box-shadow:var(--shadow-lg)}
+  .chess .sq{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:min(8vw,42px);cursor:pointer;line-height:1;user-select:none;transition:box-shadow .12s}
+  .chess .sq.light{background:linear-gradient(135deg,#f0e9d8,#e6dcc4)}.chess .sq.dark{background:linear-gradient(135deg,#a98e6a,#8f7350)}
+  .chess .sq{text-shadow:0 1px 2px rgba(0,0,0,.18)}
+  .chess .sq.sel{box-shadow:inset 0 0 0 4px var(--gold)}
+  .chess .sq.move{box-shadow:inset 0 0 0 4px rgba(55,160,92,.85)}
+  .chess .sq:hover{box-shadow:inset 0 0 0 3px rgba(31,122,140,.4)}
+
+  /* Bubbles */
+  .bub{display:grid;gap:5px;max-width:460px;margin:0 auto;touch-action:manipulation;padding:14px;background:linear-gradient(160deg,#152a33,#0e1f26);border-radius:18px;box-shadow:var(--shadow-lg)}
+  .bub button{aspect-ratio:1/1;border:none;border-radius:50%;cursor:pointer;transition:transform .12s, box-shadow .12s}
+  .bub button.empty{background:transparent!important;cursor:default;box-shadow:none}
+  .bub button:not(.empty){box-shadow:inset 0 2px 4px rgba(255,255,255,.5), inset 0 -3px 6px rgba(0,0,0,.3), 0 1px 3px rgba(0,0,0,.3)}
+  .bub .c0{background:radial-gradient(circle at 32% 26%,#ffb0a8,#e0463a 70%)}
+  .bub .c1{background:radial-gradient(circle at 32% 26%,#9adcff,#2a93c4 70%)}
+  .bub .c2{background:radial-gradient(circle at 32% 26%,#ffe79a,#f0b400 70%)}
+  .bub .c3{background:radial-gradient(circle at 32% 26%,#a8edbb,#37a05c 70%)}
+  .bub button:not(.empty):hover{transform:scale(1.08)}
+  .bub button:active{transform:scale(.8)}
+
+  /* Sliding puzzle */
+  .puz{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(360px,90vw);margin:0 auto;padding:10px;background:rgba(31,122,140,.1);border-radius:18px}
+  .puz button{aspect-ratio:1/1;font-size:48px;font-weight:800;border:none;border-radius:14px;background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;cursor:pointer;font-family:inherit;box-shadow:var(--shadow-sm), inset 0 2px 4px rgba(255,255,255,.25), inset 0 -3px 6px rgba(0,0,0,.18);text-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .1s}
+  .puz button:hover{transform:scale(1.04)}
+  .puz button.blank{background:transparent;cursor:default;box-shadow:inset 0 2px 8px rgba(0,0,0,.12)}
+
+  /* Parking / unblock */
+  .park-stage{width:min(420px,92vw);margin:0 auto;position:relative}
+  .park{
+    display:grid;
+    direction:ltr;
+    grid-template-columns:repeat(6,1fr);
+    grid-template-rows:repeat(6,1fr);
+    gap:6px;
+    aspect-ratio:1/1;
+    background:linear-gradient(160deg,#48535b,#2f383f);
+    padding:8px;border-radius:16px;touch-action:manipulation;box-shadow:var(--shadow-lg);
+  }
+  .park .cell{background:rgba(255,255,255,.06);border-radius:7px;box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+  .park .car{
+    border-radius:10px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;font-size:24px;
+    box-shadow:inset 0 2px 4px rgba(255,255,255,.3), inset 0 -4px 8px rgba(0,0,0,.25), 0 3px 6px rgba(0,0,0,.3);
+    transition:transform .12s, box-shadow .12s, filter .12s;
+    z-index:2;position:relative;
+  }
+  .park .car:hover{filter:brightness(1.06)}
+  .park .car.sel{box-shadow:0 0 0 4px var(--gold), inset 0 2px 4px rgba(255,255,255,.3), 0 4px 10px rgba(0,0,0,.35);z-index:3}
+  .park .car.red{font-size:26px}
+  .park-exit{position:absolute;top:0;bottom:0;right:-30px;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--good);font-size:30px;pointer-events:none}
+  .park-hint{text-align:center;font-size:17px;color:var(--muted);margin-top:14px}
+
+  /* Sudoku */
+  .sudoku{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:min(320px,86vw);margin:0 auto;background:var(--accent-dark);padding:6px;border-radius:14px;box-shadow:var(--shadow-lg)}
+  .sudoku input{aspect-ratio:1/1;width:100%;text-align:center;font-size:34px;font-weight:800;border:none;border-radius:8px;background:linear-gradient(180deg,#fff,#f6f8f9);color:var(--accent-dark);font-family:inherit;box-shadow:var(--inset);transition:background .15s}
+  .sudoku input.given{background:linear-gradient(180deg,#e7ecef,#dde3e7);color:#1c2a33}
+  .sudoku input:focus{outline:3px solid var(--gold);background:#fffdf5}
+  .sudoku input.bad{background:#ffe3e0;color:var(--red)}
+
+  /* Trivia */
+  .trivia-q{font-size:clamp(22px,5vw,28px);font-weight:800;text-align:center;margin:10px 0 22px;line-height:1.4;color:var(--accent-dark)}
+  .trivia-opts{display:flex;flex-direction:column;gap:13px;max-width:520px;margin:0 auto}
+  .trivia-opts button{font-size:21px;font-weight:700;padding:17px 20px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,#fff,#f5f8f9);cursor:pointer;font-family:inherit;text-align:start;box-shadow:var(--shadow-sm), var(--inset);transition:transform .1s, box-shadow .15s, border-color .15s}
+  .trivia-opts button:hover:not(:disabled){transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--accent)}
+  .trivia-opts button.right{background:linear-gradient(180deg,#eafaf0,#dbf2e4);border-color:var(--good);color:var(--good-dark)}
+  .trivia-opts button.wrong{background:linear-gradient(180deg,#ffeae8,#ffdcd9);border-color:var(--red);color:#9c241c}
+  .trivia-score{text-align:center;font-size:20px;color:var(--muted);margin-top:8px}
+
+  /* 2048 */
+  .g2048{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(360px,88vw);margin:0 auto;background:linear-gradient(160deg,#b9aa96,#a89880);padding:12px;border-radius:16px;box-shadow:var(--shadow-lg)}
+  .g2048 .tile{aspect-ratio:1/1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;background:rgba(255,255,255,.28);color:#6b6253;box-shadow:inset 0 1px 2px rgba(0,0,0,.08);transition:transform .12s}
+  .g2048 .tile:not(:empty){animation:popTile .18s ease}
+  @keyframes popTile{from{transform:scale(.7)}to{transform:scale(1)}}
+  .g2048 .t2{background:linear-gradient(180deg,#f4ece2,#eee4da);color:#6b6253}.g2048 .t4{background:linear-gradient(180deg,#f3e7cf,#ede0c8);color:#6b6253}
+  .g2048 .t8{background:linear-gradient(180deg,#f7bd8a,#f2b179);color:#fff}.g2048 .t16{background:linear-gradient(180deg,#f7a575,#f59563);color:#fff}
+  .g2048 .t32{background:linear-gradient(180deg,#f88e72,#f67c5f);color:#fff}.g2048 .t64{background:linear-gradient(180deg,#f8714e,#f65e3b);color:#fff}
+  .g2048 .t128,.g2048 .t256,.g2048 .t512{background:linear-gradient(180deg,#f0d684,#edcf72);color:#fff;font-size:26px;box-shadow:0 0 16px rgba(237,207,114,.5)}
+  .g2048 .t1024,.g2048 .t2048{background:linear-gradient(180deg,#f1ca44,#edc22e);color:#fff;font-size:22px;box-shadow:0 0 22px rgba(237,194,46,.7)}
+
+  /* Reaction */
+  .react-box{width:min(360px,86vw);height:230px;margin:0 auto;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:800;color:#fff;cursor:pointer;user-select:none;text-align:center;padding:16px;box-shadow:var(--shadow-lg), inset 0 2px 6px rgba(255,255,255,.25), inset 0 -6px 14px rgba(0,0,0,.2);transition:background .15s, transform .1s;text-shadow:0 2px 6px rgba(0,0,0,.2)}
+  .react-box:active{transform:scale(.98)}
+  .react-wait{background:linear-gradient(160deg,#d8645b,#bf4439)}.react-go{background:linear-gradient(160deg,#46b873,#2f8f53)}.react-idle{background:linear-gradient(160deg,var(--accent-2),var(--accent))}
+
+  /* Sudoku 9x9 */
+  .sudoku9{display:grid;grid-template-columns:repeat(9,1fr);width:min(460px,94vw);margin:0 auto;background:var(--accent-dark);border:3px solid var(--accent-dark);border-radius:12px;overflow:hidden;box-shadow:var(--shadow-lg);gap:1px}
+  .sudoku9 input{aspect-ratio:1/1;width:100%;text-align:center;font-size:clamp(16px,4.4vw,24px);font-weight:700;border:none;background:#fff;color:var(--accent-dark);font-family:inherit;padding:0;min-width:0}
+  .sudoku9 input.given{background:#e7ecef;color:#1c2a33;font-weight:800}
+  .sudoku9 input.bad{background:#ffe3e0;color:var(--red)}
+  .sudoku9 input:focus{outline:2px solid var(--gold);background:#fffdf5;position:relative;z-index:2}
+  .sudoku9 input.br{border-inline-end:2px solid var(--accent-dark)}
+  .sudoku9 input.bb{border-bottom:2px solid var(--accent-dark)}
+
+  /* Snakes & ladders */
+  .snk-wrap{max-width:520px;margin:0 auto}
+  .snk{display:grid;grid-template-columns:repeat(10,1fr);width:min(500px,94vw);margin:0 auto;border-radius:12px;overflow:hidden;box-shadow:var(--shadow-lg);border:3px solid var(--accent-dark)}
+  .snk .sc{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:clamp(9px,2.4vw,13px);font-weight:700;position:relative;color:#5b6b62}
+  .snk .sc.even{background:#eaf3e9}.snk .sc.odd{background:#dceadb}
+  .snk .sc .lad{position:absolute;font-size:clamp(12px,3vw,18px);opacity:.85}
+  .snk .sc .tok{position:absolute;font-size:clamp(16px,4.4vw,24px);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));z-index:3}
+
+  /* Mastermind */
+  .mm-rows{display:flex;flex-direction:column;gap:8px;align-items:center;margin-bottom:18px;max-height:330px;overflow-y:auto}
+  .mm-row{display:flex;gap:8px;align-items:center}
+  .mm-peg{width:38px;height:38px;border-radius:50%;background:#e7ecef;box-shadow:inset 0 2px 4px rgba(0,0,0,.18)}
+  .mm-peg.filled{box-shadow:inset 0 2px 4px rgba(255,255,255,.4), inset 0 -3px 6px rgba(0,0,0,.25), var(--shadow-sm)}
+  .mm-clue{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-inline-start:8px}
+  .mm-clue span{width:13px;height:13px;border-radius:50%;background:#d6dbe2}
+  .mm-clue span.black{background:#1c2a33}.mm-clue span.white{background:#fff;border:1px solid #b8c2cb}
+  .mm-palette{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
+  .mm-palette button{width:48px;height:48px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:inset 0 2px 4px rgba(255,255,255,.4), inset 0 -3px 6px rgba(0,0,0,.25), var(--shadow-sm);transition:transform .1s}
+  .mm-palette button:hover{transform:scale(1.1)}
+  .mm-palette button.sel{border-color:var(--gold);transform:scale(1.1)}
+  .mm-c0{background:radial-gradient(circle at 35% 30%,#ff8d82,#d8463b)}
+  .mm-c1{background:radial-gradient(circle at 35% 30%,#7fd1ff,#1f7a8c)}
+  .mm-c2{background:radial-gradient(circle at 35% 30%,#ffe079,#e6a82e)}
+  .mm-c3{background:radial-gradient(circle at 35% 30%,#a8edbb,#37a05c)}
+  .mm-c4{background:radial-gradient(circle at 35% 30%,#d3aef0,#8e5fc9)}
+  .mm-c5{background:radial-gradient(circle at 35% 30%,#ffc98a,#e8923f)}
+
+  /* Match-3 jewels */
+  .m3{display:grid;gap:5px;width:min(400px,92vw);margin:0 auto;padding:12px;background:linear-gradient(160deg,#2a3a44,#18242b);border-radius:16px;box-shadow:var(--shadow-lg);touch-action:manipulation}
+  .m3 button{aspect-ratio:1/1;border:none;border-radius:12px;cursor:pointer;font-size:clamp(20px,6vw,30px);display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);transition:transform .12s, box-shadow .12s}
+  .m3 button.sel{box-shadow:0 0 0 3px var(--gold);transform:scale(1.08)}
+  .m3 button:hover{transform:scale(1.05)}
+
+  /* Anagram */
+  .ana-slots{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0 22px;min-height:64px}
+  .ana-slot{width:54px;height:64px;border-radius:12px;border:2px dashed #b9c4cc;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;background:rgba(255,255,255,.5)}
+  .ana-slot.clickable{cursor:pointer;transition:transform .1s, box-shadow .12s}
+  .ana-slot.clickable:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--warm)}
+  .ana-slot.filled{border-style:solid;background:linear-gradient(180deg,#fff,#f1f5f7);box-shadow:var(--shadow-sm)}
+  .ana-pool{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .ana-pool button{width:56px;height:66px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;font-size:30px;font-weight:800;cursor:pointer;box-shadow:var(--shadow-sm), inset 0 2px 4px rgba(255,255,255,.25);transition:transform .1s}
+  .ana-pool button:hover{transform:translateY(-3px)}
+  .ana-pool button:disabled{opacity:.3;cursor:default;transform:none}
+
+  /* Lights Out */
+  .lights{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:min(360px,86vw);margin:0 auto}
+  .lights button{aspect-ratio:1/1;border:none;border-radius:14px;cursor:pointer;transition:background .15s, transform .1s, box-shadow .15s}
+  .lights button.on{background:linear-gradient(160deg,#ffe079,#e6a82e);box-shadow:0 0 18px rgba(230,168,46,.7), inset 0 2px 4px rgba(255,255,255,.5)}
+  .lights button.off{background:#2a3640;box-shadow:inset 0 2px 6px rgba(0,0,0,.4)}
+  .lights button:hover{transform:scale(1.04)}
+
+  /* Top nav */
+  .nav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 auto 6px;max-width:600px}
+  .nav button{
+    font-family:inherit;font-size:19px;font-weight:800;cursor:pointer;
+    padding:12px 24px;border-radius:14px;border:1px solid var(--line);
+    background:linear-gradient(180deg,#fff,#f4f7f9);color:var(--accent-dark);
+    box-shadow:var(--shadow-sm), var(--inset);
+    transition:transform .1s, box-shadow .15s, background .15s;
+  }
+  .nav button:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+  .nav button.active{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;border-color:transparent;box-shadow:0 4px 0 var(--accent-dark), var(--shadow-sm)}
+
+  /* About + Contact pages */
+  .page{max-width:760px;margin:0 auto}
+  .page h2.page-title{font-size:clamp(26px,6vw,38px);font-weight:800;margin:6px 0 18px;text-align:center;color:var(--accent-dark)}
+  .about-text{font-size:21px;line-height:1.85;color:#36454f}
+  .about-text p{margin:0 0 18px}
+  .about-sign{font-weight:800;font-size:22px;color:var(--accent-dark);margin-top:6px}
+  .contact-form{display:flex;flex-direction:column;gap:16px;margin-top:10px}
+  .contact-form label{font-size:20px;font-weight:700;margin-bottom:-8px}
+  .contact-form input,.contact-form textarea{
+    font-family:inherit;font-size:20px;padding:14px 16px;border-radius:14px;
+    border:2px solid var(--line);background:#fff;color:var(--ink);width:100%;
+  }
+  .contact-form input:focus,.contact-form textarea:focus{outline:3px solid var(--accent);border-color:var(--accent)}
+  .contact-form textarea{min-height:140px;resize:vertical}
+  .form-msg{font-size:20px;font-weight:800;color:var(--good);text-align:center;min-height:28px}
+
+  /* Shortcut guide */
+  .sc-intro{font-size:21px;color:#45555f;text-align:center;margin:0 auto 8px;max-width:620px;line-height:1.6}
+  .sc-tabs{display:flex;gap:10px;justify-content:center;margin:18px 0 26px;flex-wrap:wrap}
+  .sc-tabs button{
+    font-family:inherit;font-size:20px;font-weight:800;cursor:pointer;
+    padding:14px 28px;border-radius:14px;border:1px solid var(--line);
+    background:linear-gradient(180deg,#fff,#f4f7f9);color:var(--accent-dark);
+    box-shadow:var(--shadow-sm), var(--inset);transition:transform .1s, box-shadow .15s;
+  }
+  .sc-tabs button:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+  .sc-tabs button.active{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;border-color:transparent;box-shadow:0 4px 0 var(--accent-dark),var(--shadow-sm)}
+  .sc-panel{display:none}
+  .sc-panel.active{display:block;animation:fadeIn .3s ease}
+  .sc-step{
+    display:flex;gap:18px;align-items:center;
+    background:linear-gradient(180deg,#fff,#fbfcfd);
+    border:1px solid var(--line);border-radius:18px;
+    padding:20px 22px;margin-bottom:18px;box-shadow:var(--shadow-sm);
+  }
+  .sc-num{
+    flex:0 0 auto;width:54px;height:54px;border-radius:50%;
+    background:linear-gradient(180deg,var(--accent-2),var(--accent));
+    color:#fff;font-size:26px;font-weight:900;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 0 var(--accent-dark), var(--shadow-sm);
+  }
+  .sc-body{flex:1;min-width:0}
+  .sc-body .t{font-size:21px;font-weight:800;color:var(--ink);margin-bottom:4px}
+  .sc-body .d{font-size:18px;color:var(--muted);line-height:1.5}
+  .sc-art{flex:0 0 auto}
+  .sc-art svg{display:block;border-radius:12px;box-shadow:var(--shadow-sm)}
+  .sc-finish{
+    text-align:center;font-size:clamp(34px,9vw,56px);font-weight:900;
+    color:var(--good-dark);margin:24px 0 6px;letter-spacing:-.5px;
+    text-shadow:0 2px 6px rgba(55,160,92,.18);
+  }
+  .sc-tip{text-align:center;font-size:18px;color:var(--muted);margin-top:4px}
+  @media (max-width:560px){
+    .sc-step{flex-direction:column;text-align:center;gap:12px;padding:18px 16px}
+    .sc-art{order:3}
+  }
+
+  footer{
+    text-align:center;margin-top:50px;color:var(--muted);font-size:17px;
+    border-top:2px solid var(--line);padding-top:24px;
+  }
+  footer a{color:var(--accent-dark);font-weight:700}
+
+  @media (max-width:520px){
+    body{font-size:19px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+    .game-card{padding:18px 12px}
+    .game-card .emoji{font-size:40px;width:74px;height:74px}
+    .game-card .name{font-size:20px}
+    .track .cell{width:38px;height:38px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== HOME ===== -->
+  <section id="home" class="screen active">
+    <header class="top">
+      <div class="logo-wrap">
+        <img class="logo-mark" src="data:image/jpeg;base64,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" alt="לוגו משחקים לגיל הזהב">
+        <h1 class="logo" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">משחקים לגיל הזהב</h1>
+      </div>
+      <p class="sub">מיטב המשחקים האהובים, במקום אחד. גדול, ברור ונוח לשחק — במחשב ובטלפון.</p>
+      <div class="ribbon">לוחצים על משחק כדי להתחיל לשחק מיד</div>
+    </header>
+
+    <nav class="nav" id="mainNav">
+      <button class="active" onclick="navTo('home')">🎮 משחקים</button>
+      <button onclick="navTo('about')">ℹ️ אודות</button>
+      <button onclick="navTo('shortcut')">⭐ קיצור דרך לאתר</button>
+      <button onclick="navTo('contact')">✉️ צור קשר</button>
+    </nav>
+
+    <h2 class="section">בחרו משחק</h2>
+    <div class="grid" id="gameGrid"></div>
+
+    <footer>
+      <span>אתר המשחקים לגיל הזהב · נבנה מחדש מתוך אהבה 💛</span><br>
+      <span>כל המשחקים חינמיים ופועלים ישירות בדפדפן, ללא התקנה.</span>
+    </footer>
+  </section>
+
+  <!-- Game screens get injected here -->
+  <section id="game-screen" class="screen">
+    <div class="game-head">
+      <button class="back-btn" onclick="goHome()">→ חזרה לכל המשחקים</button>
+      <h2 class="game-title" id="gameTitle"></h2>
+    </div>
+    <div id="gameBody"></div>
+  </section>
+
+  <!-- ===== ABOUT ===== -->
+  <section id="about" class="screen">
+    <div class="game-head">
+      <button class="back-btn" onclick="navTo('home')">→ חזרה למשחקים</button>
+    </div>
+    <div class="page panel">
+      <h2 class="page-title">אודות</h2>
+      <div class="about-text">
+        <p>שלום וברוכים הבאים לאתר משחקים לגיל הזהב. אני עומר. כשהייתי בן 16 פתחתי אתר אינטרנט של משחקים לגיל הזהב. יצרתי את האתר בגלל סבא שלי, זכרונו לברכה, שכל הזמן ביקש ממני שאוריד לו למחשב משחקים שהוא אוהב. כל האתרים שמצאתי לו היו עם פרסומות שהוא לא הצליח לסגור, ולא הבין איך נכנסים למשחקים. והמשחקים שהוא אהב היו פזורים באתרים שונים. הבנתי שלאנשים מבוגרים קשה לפעמים להבין איך משחקים במשחק, והוספתי הוראות איך לשחק בכל משחק. ואז הגיע לי הרעיון לפתוח אתר משחקים שאנשים מבוגרים יוכלו לשחק בהם בקלות.</p>
+        <p>האתר נפתח בשנת 2019 ומכיל כיום מעל 15 משחקים, ולכל משחק יש הסברים פשוטים איך לשחק בו. היתרון של האתר הוא בכך שהוא מרכז במקום אחד מספר משחקים, והוא קל ונוח לשימוש.</p>
+        <p>אני מקווה שהאתר יעזור לאנשים למצוא משחקים שהם אוהבים, ושכמה שיותר אנשים יזכו לשעות של הנאה וכיף. מוזמנים לשתף את האתר.</p>
+        <p class="about-sign">תודה,<br>עומר</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SHORTCUT GUIDE ===== -->
+  <section id="shortcut" class="screen">
+    <div class="game-head">
+      <button class="back-btn" onclick="navTo('home')">→ חזרה למשחקים</button>
+    </div>
+    <div class="page panel">
+      <h2 class="page-title">⭐ קיצור דרך לאתר</h2>
+      <p class="sc-intro">כדי שלא תצטרכו לחפש את האתר בכל פעם — אפשר לשמור אותו ישירות על המסך, וללחוץ עליו כמו על כל תוכנה אחרת. בחרו אם אתם במחשב או בטלפון:</p>
+
+      <div class="sc-tabs">
+        <button class="active" id="sc-tab-pc" onclick="scTab('pc')">💻 במחשב</button>
+        <button id="sc-tab-phone" onclick="scTab('phone')">📱 בטלפון</button>
+      </div>
+
+      <!-- ===== PC ===== -->
+      <div class="sc-panel active" id="sc-pc">
+        <div class="sc-step">
+          <div class="sc-num">1</div>
+          <div class="sc-body">
+            <div class="t">פותחים את התפריט של הדפדפן</div>
+            <div class="d">למעלה בצד שמאל של המסך לוחצים על שלוש הנקודות ⋮</div>
+          </div>
+          <div class="sc-art">
+            <svg width="120" height="80" viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="2" width="116" height="76" rx="10" fill="#f4f7f9" stroke="#d6dbe2"/>
+              <rect x="2" y="2" width="116" height="20" rx="10" fill="#e7edf0"/>
+              <circle cx="100" cy="12" r="2.4" fill="#5f7180"/><circle cx="100" cy="19" r="2.4" fill="#5f7180"/><circle cx="100" cy="26" r="2.4" fill="#5f7180"/>
+              <circle cx="100" cy="12" r="13" fill="none" stroke="#e0463a" stroke-width="3"/>
+              <text x="14" y="50" font-family="Heebo,Arial" font-size="11" fill="#5f7180" direction="rtl">האתר שלכם</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="sc-step">
+          <div class="sc-num">2</div>
+          <div class="sc-body">
+            <div class="t">נכנסים ל"כלים נוספים"</div>
+            <div class="d">בתפריט שנפתח, מחפשים את השורה "כלים נוספים" ולוחצים עליה</div>
+          </div>
+          <div class="sc-art">
+            <svg width="150" height="110" viewBox="0 0 150 110" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="2" width="146" height="106" rx="10" fill="#fff" stroke="#d6dbe2"/>
+              <text x="138" y="20" font-family="Heebo,Arial" font-size="10" fill="#1c2a33" text-anchor="end" direction="rtl">כרטיסייה חדשה</text>
+              <text x="138" y="38" font-family="Heebo,Arial" font-size="10" fill="#1c2a33" text-anchor="end" direction="rtl">חלון חדש</text>
+              <text x="138" y="56" font-family="Heebo,Arial" font-size="10" fill="#1c2a33" text-anchor="end" direction="rtl">היסטוריה</text>
+              <text x="138" y="74" font-family="Heebo,Arial" font-size="10" fill="#1c2a33" text-anchor="end" direction="rtl">הורדות</text>
+              <rect x="8" y="84" width="134" height="20" rx="6" fill="#eaf3f5" stroke="#1f7a8c" stroke-width="2"/>
+              <text x="138" y="98" font-family="Heebo,Arial" font-size="11" font-weight="700" fill="#134a57" text-anchor="end" direction="rtl">כלים נוספים ◀</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="sc-step">
+          <div class="sc-num">3</div>
+          <div class="sc-body">
+            <div class="t">לוחצים על "צור קיצור דרך"</div>
+            <div class="d">בתפריט הצדדי שנפתח, בוחרים "צור קיצור דרך…"</div>
+          </div>
+          <div class="sc-art">
+            <svg width="150" height="96" viewBox="0 0 150 96" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="2" width="146" height="92" rx="10" fill="#fff" stroke="#d6dbe2"/>
+              <text x="138" y="22" font-family="Heebo,Arial" font-size="10" fill="#1c2a33" text-anchor="end" direction="rtl">שמור דף בשם…</text>
+              <rect x="8" y="30" width="134" height="20" rx="6" fill="#eaf3f5" stroke="#1f7a8c" stroke-width="2"/>
+              <text x="138" y="44" font-family="Heebo,Arial" font-size="11" font-weight="700" fill="#134a57" text-anchor="end" direction="rtl">צור קיצור דרך… ⭐</text>
+              <text x="138" y="66" font-family="Heebo,Arial" font-size="10" fill="#1c2a33" text-anchor="end" direction="rtl">תוספים</text>
+              <text x="138" y="84" font-family="Heebo,Arial" font-size="10" fill="#1c2a33" text-anchor="end" direction="rtl">מנהל המשימות</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="sc-step">
+          <div class="sc-num">4</div>
+          <div class="sc-body">
+            <div class="t">שומרים — וזהו!</div>
+            <div class="d">לוחצים על "צור", וסמל של האתר יופיע על שולחן העבודה. מעכשיו פשוט לוחצים עליו פעמיים כדי להיכנס</div>
+          </div>
+          <div class="sc-art">
+            <svg width="100" height="96" viewBox="0 0 100 96" xmlns="http://www.w3.org/2000/svg">
+              <rect x="26" y="8" width="48" height="48" rx="12" fill="#a4d22e"/>
+              <rect x="36" y="22" width="28" height="20" rx="4" fill="#fff"/>
+              <circle cx="44" cy="29" r="2.6" fill="#a4d22e"/><circle cx="56" cy="35" r="2.6" fill="#a4d22e"/>
+              <text x="50" y="78" font-family="Heebo,Arial" font-size="11" font-weight="700" fill="#134a57" text-anchor="middle" direction="rtl">המשחקים</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="sc-finish">בהצלחה!</div>
+        <p class="sc-tip">המדריך מתאים לדפדפן Chrome (כרום). בדפדפנים אחרים השלבים דומים מאוד.</p>
+      </div>
+
+      <!-- ===== PHONE ===== -->
+      <div class="sc-panel" id="sc-phone">
+        <div class="sc-step">
+          <div class="sc-num">1</div>
+          <div class="sc-body">
+            <div class="t">פותחים את האתר בטלפון</div>
+            <div class="d">נכנסים לאתר המשחקים בדפדפן של הטלפון (Chrome באנדרואיד או Safari באייפון)</div>
+          </div>
+          <div class="sc-art">
+            <svg width="70" height="110" viewBox="0 0 70 110" xmlns="http://www.w3.org/2000/svg">
+              <rect x="6" y="2" width="58" height="106" rx="12" fill="#1c2a33"/>
+              <rect x="11" y="12" width="48" height="86" rx="4" fill="#eaf3f5"/>
+              <rect x="20" y="40" width="30" height="30" rx="8" fill="#a4d22e"/>
+              <rect x="26" y="48" width="18" height="13" rx="3" fill="#fff"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="sc-step">
+          <div class="sc-num">2</div>
+          <div class="sc-body">
+            <div class="t">פותחים את התפריט</div>
+            <div class="d"><b>אנדרואיד:</b> לוחצים על שלוש הנקודות ⋮ למעלה.<br><b>אייפון:</b> לוחצים על כפתור השיתוף ⬆️ למטה</div>
+          </div>
+          <div class="sc-art">
+            <svg width="70" height="110" viewBox="0 0 70 110" xmlns="http://www.w3.org/2000/svg">
+              <rect x="6" y="2" width="58" height="106" rx="12" fill="#1c2a33"/>
+              <rect x="11" y="12" width="48" height="86" rx="4" fill="#eaf3f5"/>
+              <circle cx="52" cy="20" r="1.8" fill="#1c2a33"/><circle cx="52" cy="25" r="1.8" fill="#1c2a33"/><circle cx="52" cy="30" r="1.8" fill="#1c2a33"/>
+              <circle cx="52" cy="25" r="10" fill="none" stroke="#e0463a" stroke-width="2.5"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="sc-step">
+          <div class="sc-num">3</div>
+          <div class="sc-body">
+            <div class="t">בוחרים "הוסף למסך הבית"</div>
+            <div class="d">בתפריט מחפשים את השורה "הוספה למסך הבית" (Add to Home Screen) ולוחצים עליה</div>
+          </div>
+          <div class="sc-art">
+            <svg width="150" height="86" viewBox="0 0 150 86" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="2" width="146" height="82" rx="10" fill="#fff" stroke="#d6dbe2"/>
+              <text x="138" y="22" font-family="Heebo,Arial" font-size="10" fill="#1c2a33" text-anchor="end" direction="rtl">הוספה למועדפים ☆</text>
+              <rect x="8" y="30" width="134" height="22" rx="6" fill="#eaf3f5" stroke="#1f7a8c" stroke-width="2"/>
+              <text x="138" y="45" font-family="Heebo,Arial" font-size="11" font-weight="700" fill="#134a57" text-anchor="end" direction="rtl">הוספה למסך הבית ➕</text>
+              <text x="138" y="70" font-family="Heebo,Arial" font-size="10" fill="#1c2a33" text-anchor="end" direction="rtl">שיתוף הדף</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="sc-step">
+          <div class="sc-num">4</div>
+          <div class="sc-body">
+            <div class="t">מאשרים — וזהו!</div>
+            <div class="d">לוחצים על "הוסף", וסמל של האתר יופיע על מסך הבית של הטלפון, בדיוק כמו אפליקציה</div>
+          </div>
+          <div class="sc-art">
+            <svg width="70" height="110" viewBox="0 0 70 110" xmlns="http://www.w3.org/2000/svg">
+              <rect x="6" y="2" width="58" height="106" rx="12" fill="#1c2a33"/>
+              <rect x="11" y="12" width="48" height="86" rx="4" fill="#eaf3f5"/>
+              <rect x="26" y="34" width="18" height="18" rx="5" fill="#a4d22e"/>
+              <rect x="30" y="39" width="10" height="7" rx="2" fill="#fff"/>
+              <text x="35" y="62" font-family="Heebo,Arial" font-size="7" font-weight="700" fill="#134a57" text-anchor="middle" direction="rtl">משחקים</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="sc-finish">בהצלחה!</div>
+        <p class="sc-tip">בטלפונים שונים הניסוח עשוי להשתנות מעט, אך השלבים זהים: תפריט ← הוספה למסך הבית.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CONTACT ===== -->
+  <section id="contact" class="screen">
+    <div class="game-head">
+      <button class="back-btn" onclick="navTo('home')">→ חזרה למשחקים</button>
+    </div>
+    <div class="page panel">
+      <h2 class="page-title">צור קשר</h2>
+      <div class="contact-form">
+        <label for="cf-name">שם</label>
+        <input id="cf-name" type="text" autocomplete="name" placeholder="השם שלכם">
+        <label for="cf-email">אימייל</label>
+        <input id="cf-email" type="email" autocomplete="email" placeholder="האימייל שלכם">
+        <label for="cf-msg">הודעה</label>
+        <textarea id="cf-msg" placeholder="כתבו כאן את ההודעה שלכם"></textarea>
+        <button class="btn" onclick="submitContact()">שליחה</button>
+        <div class="form-msg" id="cf-result"></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* Hebrew-only site: T() is a no-op passthrough kept so existing calls work */
+function T(s){return s;}
+
+/* ============================================================
+   Game registry
+   ============================================================ */
+const GAMES = [
+  {id:"connect4", name:"ארבע בשורה", emoji:"🔴", desc:"להפיל אסימונים וליצור שורה של 4"},
+  {id:"ttt",      name:"איקס עיגול", emoji:"⭕", desc:"שלושה ברצף מנצחים"},
+  {id:"memory",   name:"זיכרון",     emoji:"🃏", desc:"למצוא את כל הזוגות"},
+  {id:"checkers", name:"דמקה",       emoji:"⚫", desc:"לדלג ולאכול את כלי היריב"},
+  {id:"hangman",  name:"איש תלוי",   emoji:"🔤", desc:"לנחש את המילה אות־אות"},
+  {id:"simon",    name:"סיימון",     emoji:"🎵", desc:"לחזור על רצף הצבעים"},
+  {id:"dice",     name:"מרוץ קוביה", emoji:"🎲", desc:"מי מגיע ראשון לסוף"},
+  {id:"solitaire",name:"סוליטר",     emoji:"🂡", desc:"לסדר את כל הקלפים לפי הסדר"},
+  {id:"chess",    name:"שחמט",       emoji:"♟️", desc:"משחק המלכים נגד המחשב"},
+  {id:"bubbles",  name:"פיצוץ בלונים",emoji:"🎈", desc:"לפוצץ קבוצות בלונים בצבע"},
+  {id:"maze",     name:"מרדף במבוך", emoji:"👻", desc:"לאסוף נקודות ולברוח מהרודפים"},
+  {id:"puzzle",   name:"פאזל תמונה", emoji:"🧩", desc:"להזיז את החלקים למקומם"},
+  {id:"parking",  name:"חניית רכב",  emoji:"🚗", desc:"לפנות דרך ולהוציא את האדום"},
+  {id:"sudoku",   name:"סודוקו",     emoji:"🔢", desc:"כל שורה וטור עם הספרות 1–4"},
+  {id:"trivia",   name:"חידון ידע",  emoji:"❓", desc:"שאלות טריוויה מכל העולם"},
+  {id:"g2048",    name:"2048",       emoji:"🔢", desc:"לאחד מספרים ולהגיע ל-2048"},
+  {id:"reaction", name:"מהירות תגובה",emoji:"⚡", desc:"ללחוץ ברגע שהעיגול נדלק"},
+  {id:"sudoku9",  name:"סודוקו קלאסי",emoji:"🧮", desc:"לוח 9×9 לחובבי האתגר"},
+  {id:"snakes",   name:"סולמות וחבלים",emoji:"🪜", desc:"מרוץ קוביה עם סולמות ונחשים"},
+  {id:"mastermind",name:"מהמם הצבעים",emoji:"🎯", desc:"לנחש את רצף הצבעים הסודי"},
+  {id:"match3",   name:"יהלומים",     emoji:"💎", desc:"להחליף ולסדר שלושה בשורה"},
+  {id:"anagram",  name:"בלבול אותיות",emoji:"🔡", desc:"לסדר את האותיות למילה נכונה"},
+  {id:"lights",   name:"כבה אורות",   emoji:"💡", desc:"לכבות את כל הנורות בלוח"},
+];
+
+const grid = document.getElementById('gameGrid');
+function renderGrid(){
+  grid.innerHTML='';
+  GAMES.forEach(g=>{
+    const c = document.createElement('button');
+    c.className='game-card';
+    c.innerHTML = `<div class="emoji">${g.emoji}</div>
+                   <div class="name">${T(g.name)}</div>
+                   <div class="desc">${T(g.desc)}</div>`;
+    c.onclick = ()=>openGame(g.id);
+    grid.appendChild(c);
+  });
+}
+renderGrid();
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function goHome(){ show('home'); }
+
+function navTo(id){
+  show(id);
+  // update nav active state
+  const nav=document.getElementById('mainNav');
+  if(nav){
+    const map={home:0,about:1,shortcut:2,contact:3};
+    nav.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('active',i===map[id]));
+  }
+}
+
+function scTab(which){
+  const pc=which==='pc';
+  document.getElementById('sc-pc').classList.toggle('active',pc);
+  document.getElementById('sc-phone').classList.toggle('active',!pc);
+  document.getElementById('sc-tab-pc').classList.toggle('active',pc);
+  document.getElementById('sc-tab-phone').classList.toggle('active',!pc);
+}
+
+function submitContact(){
+  const name=document.getElementById('cf-name').value.trim();
+  const email=document.getElementById('cf-email').value.trim();
+  const msg=document.getElementById('cf-msg').value.trim();
+  const out=document.getElementById('cf-result');
+  if(!name||!email||!msg){out.style.color='var(--red)';out.textContent=T('נא למלא את כל השדות');return;}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){out.style.color='var(--red)';out.textContent=T('נא להזין אימייל תקין');return;}
+  out.style.color='var(--good)';out.textContent=T('תודה על פנייתכם! ההודעה נשלחה ✓');
+  document.getElementById('cf-name').value='';
+  document.getElementById('cf-email').value='';
+  document.getElementById('cf-msg').value='';
+}
+
+function openGame(id){
+  const g = GAMES.find(x=>x.id===id);
+  document.getElementById('gameTitle').textContent = g.emoji+" "+g.name;
+  const body = document.getElementById('gameBody');
+  body.innerHTML='';
+  builders[id](body);
+  show('game-screen');
+}
+
+/* small helpers */
+function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=T(html);return e;}
+function panel(){const p=el('div','panel');return p;}
+function howBox(title,lines){
+  const h=el('div','how');
+  h.appendChild(el('h3',null,T('איך משחקים — ')+T(title)));
+  const ul=el('ul');lines.forEach(l=>ul.appendChild(el('li',null,T(l))));
+  h.appendChild(ul);return h;
+}
+
+/* High-score persistence (localStorage, safely wrapped) */
+function getHigh(key){
+  try{const v=localStorage.getItem('hs_'+key);return v!==null?parseInt(v):null;}catch(e){return null;}
+}
+function setHigh(key,val){
+  try{localStorage.setItem('hs_'+key,String(val));}catch(e){}
+}
+// returns true if newVal is a new record (higherIsBetter true = bigger wins; false = smaller wins)
+function updateHigh(key,newVal,higherIsBetter){
+  const cur=getHigh(key);
+  const better = cur===null || (higherIsBetter ? newVal>cur : newVal<cur);
+  if(better){setHigh(key,newVal);return true;}
+  return false;
+}
+
+const builders = {};
+
+/* ============================================================
+   1) CONNECT FOUR  (vs computer)
+   ============================================================ */
+builders.connect4 = function(root){
+  const ROWS=6, COLS=7;
+  let board, turn, over;
+  const p=panel();
+  const status=el('div','status');
+  const boardEl=el('div','c4-board');
+  p.append(status,boardEl);
+  const ctr=el('div','controls');
+  const reset=el('button','btn','משחק חדש');
+  ctr.append(reset); p.append(ctr);
+  p.append(howBox('ארבע בשורה',[
+    'אתם האדומים 🔴, המחשב הצהוב 🟡.',
+    'לוחצים על עמודה כדי להפיל אסימון לתוכה.',
+    'מי שמסדר 4 אסימונים ברצף — אופקי, אנכי או באלכסון — מנצח.'
+  ]));
+  root.append(p);
+
+  function init(){
+    board=Array.from({length:ROWS},()=>Array(COLS).fill(0));
+    turn=1; over=false; status.textContent=T('התור שלכם 🔴');
+    draw();
+  }
+  function draw(){
+    boardEl.innerHTML='';
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+      const cell=el('button','c4-cell');
+      if(board[r][c]===1)cell.classList.add('red');
+      if(board[r][c]===2)cell.classList.add('yellow');
+      cell.onclick=()=>play(c);
+      boardEl.append(cell);
+    }
+  }
+  function drop(b,c,who){
+    for(let r=ROWS-1;r>=0;r--)if(b[r][c]===0){b[r][c]=who;return r;}
+    return -1;
+  }
+  function play(c){
+    if(over||turn!==1)return;
+    if(board[0][c]!==0)return;
+    drop(board,c,1); draw();
+    if(check(board,1)){status.textContent=T('🎉 ניצחתם! כל הכבוד');over=true;return;}
+    if(full()){status.textContent=T('תיקו 🤝');over=true;return;}
+    turn=2; status.textContent=T('המחשב חושב…');
+    setTimeout(ai,450);
+  }
+  function ai(){
+    // pick winning, else block, else center-ish
+    let move=findBest(2) ?? findBest(1) ?? prefer();
+    drop(board,move,2); draw();
+    if(check(board,2)){status.textContent=T('המחשב ניצח 🟡 — נסו שוב!');over=true;return;}
+    if(full()){status.textContent=T('תיקו 🤝');over=true;return;}
+    turn=1; status.textContent=T('התור שלכם 🔴');
+  }
+  function findBest(who){
+    for(let c=0;c<COLS;c++){
+      if(board[0][c]!==0)continue;
+      const b=board.map(r=>r.slice());
+      drop(b,c,who);
+      if(check(b,who))return c;
+    }
+    return null;
+  }
+  function prefer(){
+    const order=[3,2,4,1,5,0,6];
+    for(const c of order)if(board[0][c]===0)return c;
+  }
+  function full(){return board[0].every(v=>v!==0);}
+  function check(b,who){
+    const dirs=[[0,1],[1,0],[1,1],[1,-1]];
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+      if(b[r][c]!==who)continue;
+      for(const [dr,dc] of dirs){
+        let k=1;
+        while(k<4){const nr=r+dr*k,nc=c+dc*k;
+          if(nr<0||nr>=ROWS||nc<0||nc>=COLS||b[nr][nc]!==who)break;k++;}
+        if(k===4)return true;
+      }
+    }
+    return false;
+  }
+  reset.onclick=init;
+  init();
+};
+
+/* ============================================================
+   2) TIC TAC TOE (vs computer)
+   ============================================================ */
+builders.ttt = function(root){
+  let board, over;
+  const p=panel();
+  const status=el('div','status');
+  const g=el('div','ttt');
+  p.append(status,g);
+  const ctr=el('div','controls');
+  const reset=el('button','btn','משחק חדש');ctr.append(reset);p.append(ctr);
+  p.append(howBox('איקס עיגול',[
+    'אתם ✕, המחשב ◯.','לוחצים על משבצת ריקה כדי לסמן.',
+    'מי שמשלים שלושה בשורה (ישר או באלכסון) — מנצח.'
+  ]));
+  root.append(p);
+
+  const WINS=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  function init(){board=Array(9).fill('');over=false;status.textContent=T('התור שלכם ✕');draw();}
+  function draw(){
+    g.innerHTML='';
+    board.forEach((v,i)=>{
+      const b=el('button');b.textContent=v;
+      if(v==='✕')b.classList.add('x');if(v==='◯')b.classList.add('o');
+      b.onclick=()=>play(i);g.append(b);
+    });
+  }
+  function play(i){
+    if(over||board[i])return;
+    board[i]='✕';draw();
+    if(winner('✕')){end('🎉 ניצחתם!');return;}
+    if(board.every(Boolean)){end('תיקו 🤝');return;}
+    status.textContent=T('תור המחשב ◯');
+    setTimeout(()=>{const m=best();board[m]='◯';draw();
+      if(winner('◯')){end('המחשב ניצח — נסו שוב!');return;}
+      if(board.every(Boolean)){end('תיקו 🤝');return;}
+      status.textContent=T('התור שלכם ✕');},400);
+  }
+  function winner(s){return WINS.some(w=>w.every(i=>board[i]===s));}
+  function end(msg){status.textContent=T(msg);over=true;}
+  function best(){
+    // minimax
+    let bestScore=-Infinity,move;
+    board.forEach((v,i)=>{if(!v){board[i]='◯';const s=mini(false);board[i]='';if(s>bestScore){bestScore=s;move=i;}}});
+    return move;
+  }
+  function mini(isMax){
+    if(winner('◯'))return 10;if(winner('✕'))return -10;if(board.every(Boolean))return 0;
+    let best=isMax?-Infinity:Infinity;
+    board.forEach((v,i)=>{if(!v){board[i]=isMax?'◯':'✕';const s=mini(!isMax);board[i]='';best=isMax?Math.max(best,s):Math.min(best,s);}});
+    return best;
+  }
+  reset.onclick=init;init();
+};
+
+/* ============================================================
+   3) MEMORY
+   ============================================================ */
+builders.memory = function(root){
+  const ICONS=['🌷','🍎','🐱','🌞','🚗','🎈','🐶','🍓'];
+  let deck,flipped,matched,moves,lock;
+  const p=panel();
+  const status=el('div','status');
+  const g=el('div','mem');
+  p.append(status,g);
+  const ctr=el('div','controls');const reset=el('button','btn','משחק חדש');ctr.append(reset);p.append(ctr);
+  p.append(howBox('זיכרון',[
+    'לוחצים על קלף כדי להפוך אותו.',
+    'מנסים למצוא שני קלפים זהים.',
+    'כשמוצאים זוג — הוא נשאר פתוח. המטרה: למצוא את כל 8 הזוגות.'
+  ]));
+  root.append(p);
+
+  function init(){
+    deck=[...ICONS,...ICONS].map(v=>({v,id:Math.random()})).sort(()=>Math.random()-.5);
+    flipped=[];matched=new Set();moves=0;lock=false;
+    status.textContent=T('מצאו את כל הזוגות!');draw();
+  }
+  function draw(){
+    g.innerHTML='';
+    deck.forEach((card,i)=>{
+      const b=el('button','card');
+      const open=flipped.includes(i)||matched.has(card.v);
+      b.textContent=open?card.v:'';
+      if(matched.has(card.v))b.classList.add('matched');
+      else if(flipped.includes(i))b.classList.add('flipped');
+      b.onclick=()=>flip(i);g.append(b);
+    });
+  }
+  function flip(i){
+    if(lock||flipped.includes(i)||matched.has(deck[i].v))return;
+    flipped.push(i);draw();
+    if(flipped.length===2){
+      moves++;lock=true;
+      const [a,b]=flipped;
+      if(deck[a].v===deck[b].v){
+        matched.add(deck[a].v);flipped=[];lock=false;draw();
+        if(matched.size===ICONS.length)status.textContent=T(`🎉 כל הכבוד! סיימתם ב-${moves} ניסיונות`);
+      }else{
+        setTimeout(()=>{flipped=[];lock=false;draw();},800);
+      }
+    }
+  }
+  reset.onclick=init;init();
+};
+
+/* ============================================================
+   4) CHECKERS / דמקה  (vs simple computer)
+   ============================================================ */
+builders.checkers = function(root){
+  // 8x8. player = red (bottom, moves up, value 1 / king 3). cpu = black (top, moves down, 2 / king 4)
+  let B,sel,turn,over;
+  const p=panel();
+  const status=el('div','status');
+  const boardEl=el('div','dmk');
+  p.append(status,boardEl);
+  const ctr=el('div','controls');const reset=el('button','btn','משחק חדש');ctr.append(reset);p.append(ctr);
+  p.append(howBox('דמקה',[
+    'אתם האדומים, המחשב השחורים.',
+    'לוחצים על כלי שלכם ואז על המשבצת המסומנת אליה לזוז (באלכסון).',
+    'אפשר לאכול כלי יריב בדילוג מעליו. כלי שמגיע לקצה הופך ל"מלכה" 👑 וזז לכל הכיוונים.'
+  ]));
+  root.append(p);
+
+  const isRed=v=>v===1||v===3, isBlack=v=>v===2||v===4, king=v=>v===3||v===4;
+  function init(){
+    B=Array.from({length:8},()=>Array(8).fill(0));
+    for(let r=0;r<3;r++)for(let c=0;c<8;c++)if((r+c)%2===1)B[r][c]=2;
+    for(let r=5;r<8;r++)for(let c=0;c<8;c++)if((r+c)%2===1)B[r][c]=1;
+    sel=null;turn=1;over=false;status.textContent=T('התור שלכם (אדום)');draw();
+  }
+  function dirsFor(v){
+    if(king(v))return [[1,1],[1,-1],[-1,1],[-1,-1]];
+    return isRed(v)?[[-1,1],[-1,-1]]:[[1,1],[1,-1]];
+  }
+  function movesFor(r,c){
+    const v=B[r][c];if(!v)return[];const out=[];
+    for(const[dr,dc] of dirsFor(v)){
+      const nr=r+dr,nc=c+dc;
+      if(inb(nr,nc)&&B[nr][nc]===0)out.push({r:nr,c:nc,jump:false});
+      const jr=r+2*dr,jc=c+2*dc,mr=r+dr,mc=c+dc;
+      if(inb(jr,jc)&&B[jr][jc]===0&&inb(mr,mc)&&B[mr][mc]!==0&&enemy(v,B[mr][mc]))
+        out.push({r:jr,c:jc,jump:true,mr,mc});
+    }
+    return out;
+  }
+  function enemy(v,o){return isRed(v)?isBlack(o):isRed(o);}
+  function inb(r,c){return r>=0&&r<8&&c>=0&&c<8;}
+  function anyJump(side){
+    for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+      const v=B[r][c];if(!v)continue;
+      if(side===1&&!isRed(v))continue;if(side===2&&!isBlack(v))continue;
+      if(movesFor(r,c).some(m=>m.jump))return true;
+    }return false;
+  }
+  function draw(){
+    boardEl.innerHTML='';
+    const legal = sel?movesFor(sel.r,sel.c):[];
+    for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+      const sq=el('div','sq '+((r+c)%2===0?'light':'dark'));
+      if(sel&&sel.r===r&&sel.c===c)sq.classList.add('sel');
+      if(legal.some(m=>m.r===r&&m.c===c))sq.classList.add('move');
+      const v=B[r][c];
+      if(v){const pc=el('div','piece '+(isRed(v)?'r':'b'));if(king(v))pc.innerHTML='<span class="king">♛</span>';sq.append(pc);}
+      sq.onclick=()=>click(r,c);
+      boardEl.append(sq);
+    }
+  }
+  function click(r,c){
+    if(over||turn!==1)return;
+    const v=B[r][c];
+    if(isRed(v)){sel={r,c};draw();return;}
+    if(sel){
+      const m=movesFor(sel.r,sel.c).find(m=>m.r===r&&m.c===c);
+      if(m){
+        const mustJump=anyJump(1);
+        if(mustJump&&!m.jump){status.textContent=T('חובה לאכול! בחרו דילוג');return;}
+        doMove(sel,m,1);
+        // multi-jump
+        if(m.jump&&movesFor(m.r,m.c).some(x=>x.jump)){sel={r:m.r,c:m.c};draw();status.textContent=T('המשיכו לאכול!');return;}
+        sel=null;endTurn(1);
+      }
+    }
+  }
+  function doMove(from,m,side){
+    const v=B[from.r][from.c];B[from.r][from.c]=0;B[m.r][m.c]=v;
+    if(m.jump)B[m.mr][m.mc]=0;
+    // promote
+    if(v===1&&m.r===0)B[m.r][m.c]=3;
+    if(v===2&&m.r===7)B[m.r][m.c]=4;
+  }
+  function endTurn(side){
+    draw();
+    if(!hasMoves(2)&&side===1){status.textContent=T('🎉 ניצחתם! למחשב אין מהלכים');over=true;return;}
+    turn=2;status.textContent=T('תור המחשב…');
+    setTimeout(cpu,500);
+  }
+  function hasMoves(side){
+    for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+      const v=B[r][c];if(!v)continue;
+      if(side===1&&!isRed(v))continue;if(side===2&&!isBlack(v))continue;
+      if(movesFor(r,c).length)return true;
+    }return false;
+  }
+  function cpu(){
+    // gather all moves, prefer jumps
+    let all=[];
+    for(let r=0;r<8;r++)for(let c=0;c<8;c++){if(isBlack(B[r][c]))movesFor(r,c).forEach(m=>all.push({from:{r,c},m}));}
+    const jumps=all.filter(x=>x.m.jump);
+    let pool=jumps.length?jumps:all;
+    if(!pool.length){status.textContent=T('🎉 ניצחתם! למחשב אין מהלכים');over=true;return;}
+    let pick=pool[Math.floor(Math.random()*pool.length)];
+    doMove(pick.from,pick.m,2);
+    // continue jump chain
+    while(pick.m.jump){
+      const more=movesFor(pick.m.r,pick.m.c).filter(x=>x.jump);
+      if(!more.length)break;
+      const nm=more[Math.floor(Math.random()*more.length)];
+      doMove({r:pick.m.r,c:pick.m.c},nm,2);pick={from:{r:pick.m.r,c:pick.m.c},m:nm};
+    }
+    draw();
+    if(!hasMoves(1)){status.textContent=T('המחשב ניצח — נסו שוב!');over=true;return;}
+    turn=1;status.textContent=T('התור שלכם (אדום)');
+  }
+  reset.onclick=init;init();
+};
+
+/* ============================================================
+   5) HANGMAN  (Hebrew words)
+   ============================================================ */
+builders.hangman = function(root){
+  // Large word bank grouped by difficulty (roughly by length / familiarity)
+  const BANK={
+    easy:['שלום','בית','ים','פרח','גשם','חבר','ספר','קפה','שמש','ירח','דלת','כלב','חתול','עץ','אור','מים','לחם','חלב','דג','יד','רגל','עין','פה','אף','שן','כד','נר','דבש','ביצה','גזר','תות','ענב','אגס','תפוח','בננה','לימון','גבינה','חלון','כיסא','שולחן','מיטה','כרית','שמיכה','מפתח','כדור','בובה','ציפור','דבורה','נמלה','פרפר'],
+    medium:['משפחה','גינה','חופש','שמחה','אהבה','מוזיקה','שבת','ירושלים','חלון','מחשב','טלפון','מכונית','אופניים','שמלה','נעליים','כובע','מטרייה','שעון','תמונה','מברשת','מגבת','סבון','מקרר','תנור','כיריים','מזלג','סכין','כפית','צלחת','כוס','קערה','סיר','מחבת','גינה','פארק','חוף','הר','נהר','אגם','יער','מדבר','שדה','כפר','עיר','רחוב','כביש','גשר','תחנה','רכבת','מטוס','אונייה'],
+    hard:['אוניברסיטה','טלוויזיה','מקלדת','אלקטרוניקה','פסנתר','אקורדיון','סקסופון','טרומבון','ארכיאולוגיה','ביולוגיה','גיאוגרפיה','היסטוריה','מתמטיקה','פילוסופיה','אסטרונומיה','דמוקרטיה','ממשלה','כלכלה','תעשייה','חקלאות','רפואה','משפטים','אדריכלות','פסיכולוגיה','ספרות','תיאטרון','תזמורת','מנצח','שחקן','במאי','צלם','פסל','צייר','משורר','סופר','מתרגם','מהנדס','רופא','אחות','מורה','תלמיד','סטודנט','חוקר','ממציא','גיבור','נסיכה','ארמון','טירה','מבצר','ממלכה']
+  };
+  const ALEF=['א','ב','ג','ד','ה','ו','ז','ח','ט','י','כ','ל','מ','נ','ס','ע','פ','צ','ק','ר','ש','ת'];
+  const FINAL={'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'};
+  let level='easy', bag=[], word, guessed, wrong, over;
+  const STAGES=['😀','🙂','😐','😟','😣','😵','💀'];
+  const p=panel();
+  const status=el('div','status');
+  const diffRow=el('div','diff-row');
+  const pic=el('div','hang-pic');
+  const wordEl=el('div','hang-word');
+  const keys=el('div','keys');
+  p.append(status,diffRow,pic,wordEl,keys);
+  const ctr=el('div','controls');
+  const hintBtn=el('button','btn ghost','💡 רמז');
+  const reset=el('button','btn','מילה חדשה');
+  ctr.append(hintBtn,reset);p.append(ctr);
+  p.append(howBox('איש תלוי',[
+    'בוחרים דרגת קושי למעלה (קל / בינוני / קשה).',
+    'יש מילה מוסתרת — כל קו הוא אות. לוחצים על אותיות; אות נכונה מתגלה.',
+    'נתקעתם? לחצו "💡 רמז" כדי לחשוף אות (במילה קשה — שתי אותיות). שימו לב: רמז עולה ניסיון אחד!',
+    'יש 6 ניסיונות שגויים. בכל "מילה חדשה" מקבלים מילה אחרת — עד שנגמרות, ואז מתחילים סבב חדש.'
+  ]));
+  root.append(p);
+
+  function drawDiff(){
+    diffRow.innerHTML='';
+    [['easy','קל'],['medium','בינוני'],['hard','קשה']].forEach(([k,label])=>{
+      const b=el('button','diff-btn'+(level===k?' active':''),label);
+      b.onclick=()=>{level=k;bag=[];init();};
+      diffRow.append(b);
+    });
+  }
+  function refill(){bag=BANK[level].slice();for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}}
+  function nextWord(){if(!bag.length)refill();return bag.pop();}
+  function norm(ch){return FINAL[ch]||ch;}
+  function init(){
+    drawDiff();
+    word=nextWord();
+    guessed=new Set();wrong=0;over=false;status.textContent=T('נחשו את המילה');
+    hintBtn.disabled=false;
+    drawKeys();render();
+  }
+  function drawKeys(){
+    keys.innerHTML='';
+    ALEF.forEach(ch=>{const b=el('button',null,ch);b.dataset.ch=ch;b.onclick=()=>guess(ch,b);keys.append(b);});
+  }
+  function guess(ch,btn){
+    if(over||guessed.has(ch))return;guessed.add(ch);if(btn)btn.disabled=true;
+    const hit=[...word].some(c=>norm(c)===ch);
+    if(!hit)wrong++;
+    render();
+  }
+  function hiddenLetters(){
+    // distinct normalized letters in the word not yet guessed
+    const set=new Set();
+    [...word].forEach(c=>{const n=norm(c);if(!guessed.has(n))set.add(n);});
+    return [...set];
+  }
+  function useHint(){
+    if(over)return;
+    const hidden=hiddenLetters();
+    if(!hidden.length)return;
+    const n=(level==='hard')?2:1; // hard words reveal up to two letters
+    for(let k=0;k<n && hidden.length;k++){
+      const pick=hidden.splice(Math.floor(Math.random()*hidden.length),1)[0];
+      guessed.add(pick);
+      const kb=keys.querySelector('button[data-ch="'+pick+'"]');
+      if(kb)kb.disabled=true;
+    }
+    wrong++; // a hint costs one attempt
+    status.textContent=T('רמז! נחשפה אות (עולה ניסיון אחד)');
+    render();
+  }
+  hintBtn.onclick=useHint;
+  function render(){
+    pic.textContent=STAGES[Math.min(wrong,6)];
+    const shown=[...word].map(c=>guessed.has(norm(c))?c:'_').join(' ');
+    wordEl.textContent=T(shown);
+    const solved=[...word].every(c=>guessed.has(norm(c)));
+    // disable hint when nothing left to reveal, near-death, or game over
+    hintBtn.disabled = solved || wrong>=6 || hiddenLetters().length===0 || wrong>=5;
+    if(solved){over=true;status.textContent=T('🎉 ניצחתם! המילה: '+word);disableAll();}
+    else if(wrong>=6){over=true;status.textContent=T('הפסדתם 😟 המילה הייתה: '+word);wordEl.textContent=T([...word].join(' '));disableAll();}
+  }
+  function disableAll(){keys.querySelectorAll('button').forEach(b=>b.disabled=true);hintBtn.disabled=true;}
+  reset.onclick=init;init();
+};
+
+/* ============================================================
+   6) SIMON
+   ============================================================ */
+builders.simon = function(root){
+  const COLORS=['g','r','y','bl'];
+  // classic Simon tones (a pleasant major chord): green=G3, red=C4, yellow=E4, blue=G4
+  const FREQ={g:196.00, r:261.63, y:329.63, bl:392.00};
+  let seq,step,accept,audioCtx;
+  const p=panel();
+  const status=el('div','status');
+  const recEl=el('div','record-line');
+  const board=el('div','simon');
+  const btns={};
+  COLORS.forEach(c=>{const b=el('button',c);b.onclick=()=>press(c);board.append(b);btns[c]=b;});
+  p.append(status,recEl,board);
+  const ctr=el('div','controls');
+  const start=el('button','btn','התחלה / סבב חדש');
+  const soundBtn=el('button','btn ghost','🔊 צליל פעיל');
+  ctr.append(start,soundBtn);p.append(ctr);
+  p.append(howBox('סיימון',[
+    'המחשב מדליק רצף של צבעים — וכל צבע משמיע צליל משלו.',
+    'צפו והקשיבו, ואז לחצו על אותם הצבעים באותו הסדר.',
+    'בכל סבב נוסף צבע. עד כמה תזכרו?'
+  ]));
+  root.append(p);
+
+  let soundOn=true;
+  soundBtn.onclick=()=>{soundOn=!soundOn;soundBtn.textContent=T(soundOn?'🔊 צליל פעיל':'🔇 צליל כבוי');};
+
+  function getCtx(){
+    if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC();}
+    if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();
+    return audioCtx;
+  }
+  function tone(c,dur){
+    if(!soundOn)return;
+    const ctx=getCtx();if(!ctx)return;
+    const osc=ctx.createOscillator();
+    const gain=ctx.createGain();
+    osc.type='sine';
+    osc.frequency.value=FREQ[c];
+    const t=ctx.currentTime;
+    // soft attack/release envelope so it sounds smooth, not clicky
+    gain.gain.setValueAtTime(0,t);
+    gain.gain.linearRampToValueAtTime(0.22,t+0.02);
+    gain.gain.setValueAtTime(0.22,t+dur-0.06);
+    gain.gain.linearRampToValueAtTime(0,t+dur);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t);osc.stop(t+dur);
+  }
+  function buzz(){
+    if(!soundOn)return;
+    const ctx=getCtx();if(!ctx)return;
+    const osc=ctx.createOscillator();const gain=ctx.createGain();
+    osc.type='sawtooth';osc.frequency.value=110;
+    const t=ctx.currentTime;
+    gain.gain.setValueAtTime(0.25,t);gain.gain.linearRampToValueAtTime(0,t+0.5);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t);osc.stop(t+0.5);
+  }
+
+  function flash(c,dur){
+    dur=dur||0.42;
+    return new Promise(res=>{
+      btns[c].classList.add('lit');
+      tone(c,dur);
+      setTimeout(()=>{btns[c].classList.remove('lit');setTimeout(res,180);},dur*1000);
+    });
+  }
+  async function playSeq(){
+    accept=false;status.textContent=T('צפו והקשיבו לרצף…');
+    await new Promise(r=>setTimeout(r,400));
+    for(const c of seq)await flash(c);
+    status.textContent=T('עכשיו אתם! חזרו על הרצף');accept=true;step=0;
+  }
+  function next(){seq.push(COLORS[Math.floor(Math.random()*4)]);playSeq();}
+  function showRecord(){const hi=getHigh('simon');recEl.textContent=hi?T('🏆 השיא שלכם: '+hi+' צבעים'):T('🏆 עדיין אין שיא — נסו!');}
+  function press(c){
+    if(!accept)return;
+    flash(c,0.32);
+    if(c===seq[step]){
+      step++;
+      if(step===seq.length){accept=false;status.textContent=T('👏 יפה! ממשיכים…');setTimeout(next,900);}
+    }else{
+      accept=false;buzz();
+      const reached=seq.length-1;
+      const isRecord=updateHigh('simon',reached,true);
+      status.textContent=T('אופס! הגעתם ל-'+reached+' צבעים. לחצו להתחלה');
+      if(isRecord && reached>0){status.textContent=T('🎉 שיא חדש! '+reached+' צבעים. לחצו להתחלה');}
+      showRecord();
+    }
+  }
+  start.onclick=()=>{getCtx();seq=[];status.textContent=T('מתחילים…');setTimeout(next,500);};
+  status.textContent=T('לחצו "התחלה" כדי לשחק');
+  showRecord();
+};
+
+/* ============================================================
+   7) DICE RACE  (you vs computer)
+   ============================================================ */
+builders.dice = function(root){
+  const SIZE=30;
+  let pos,turn,over;
+  const FACE=['','⚀','⚁','⚂','⚃','⚄','⚅'];
+  const p=panel();
+  const status=el('div','status');
+  const area=el('div','dice-area');
+  const dice=el('div','dice','🎲');
+  const rollBtn=el('button','btn','גלגלו את הקוביה 🎲');
+  area.append(dice,rollBtn);
+  const track=el('div','track');
+  p.append(status,area,track);
+  const ctr=el('div','controls');const reset=el('button','btn ghost','משחק חדש');ctr.append(reset);p.append(ctr);
+  p.append(howBox('מרוץ קוביה',[
+    'אתם 🔵 והמחשב 🔴, שניכם מתחילים מההתחלה.',
+    'מגלגלים קוביה ומתקדמים במספר שיצא.',
+    'הראשון שמגיע למשבצת '+SIZE+' — מנצח!'
+  ]));
+  root.append(p);
+
+  function init(){pos={you:0,cpu:0};turn='you';over=false;status.textContent=T('התור שלכם — גלגלו!');rollBtn.disabled=false;drawTrack();}
+  function drawTrack(){
+    track.innerHTML='';
+    for(let i=1;i<=SIZE;i++){
+      const cell=el('div','cell',String(i));
+      let toks='';if(pos.you===i)toks+='🔵';if(pos.cpu===i)toks+='🔴';
+      if(toks){const t=el('div','tok',toks);cell.append(t);}
+      track.append(cell);
+    }
+  }
+  function roll(who){
+    const n=1+Math.floor(Math.random()*6);
+    dice.classList.remove('roll');void dice.offsetWidth;dice.classList.add('roll');
+    dice.textContent=FACE[n];
+    pos[who]=Math.min(SIZE,pos[who]+n);
+    drawTrack();
+    return n;
+  }
+  rollBtn.onclick=()=>{
+    if(over||turn!=='you')return;
+    const n=roll('you');
+    if(pos.you>=SIZE){status.textContent=T('🎉 ניצחתם! הגעתם ראשונים');over=true;rollBtn.disabled=true;return;}
+    status.textContent=T('יצא '+n+'. תור המחשב…');turn='cpu';rollBtn.disabled=true;
+    setTimeout(()=>{
+      const m=roll('cpu');
+      if(pos.cpu>=SIZE){status.textContent=T('המחשב ניצח 🔴 — נסו שוב!');over=true;return;}
+      status.textContent=T('למחשב יצא '+m+'. התור שלכם — גלגלו!');turn='you';rollBtn.disabled=false;
+    },700);
+  };
+  reset.onclick=init;init();
+};
+
+/* ============================================================
+   8) SOLITAIRE (simplified Klondike, 1-card draw)
+   ============================================================ */
+builders.solitaire = function(root){
+  const SUITS=[{s:'♠',c:'black'},{s:'♥',c:'red'},{s:'♦',c:'red'},{s:'♣',c:'black'}];
+  const RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+  let cols,found,stock,waste,sel;
+  const p=panel();
+  const status=el('div','status');
+  const top=el('div','sol-top');
+  const board=el('div','sol-board');
+  p.append(status,top,board);
+  const ctr=el('div','controls');const reset=el('button','btn','חפיסה חדשה');ctr.append(reset);p.append(ctr);
+  p.append(howBox('סוליטר',[
+    'המטרה: לבנות למעלה ארבע ערימות לפי צורה, מ-A ועד מלך.',
+    'בעמודות מסדרים קלפים בסדר יורד ובצבעים מתחלפים (אדום על שחור).',
+    'לוחצים על קלף כדי לבחור אותו, ואז על היעד. הקופסה הכחולה מחלקת קלף חדש.'
+  ]));
+  root.append(p);
+
+  function makeDeck(){
+    const d=[];SUITS.forEach((su,si)=>RANKS.forEach((r,ri)=>d.push({r,ri,s:su.s,c:su.c,si})));
+    for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]];}
+    return d;
+  }
+  function init(){
+    const d=makeDeck();cols=[[],[],[],[],[],[],[]];
+    for(let i=0;i<7;i++)for(let j=0;j<=i;j++){const card=d.pop();card.up=(j===i);cols[i].push(card);}
+    stock=d;waste=[];found=[[],[],[],[]];sel=null;
+    status.textContent=T('סדרו את כל הקלפים למעלה');draw();
+  }
+  function draw(){
+    top.innerHTML='';
+    const deck=el('button','deck-btn',stock.length?'🂠':'↻');deck.onclick=drawStock;top.append(deck);
+    const w=el('div','sol-slot'+(waste.length?' filled':''));
+    if(waste.length){const c=waste[waste.length-1];w.textContent=c.r+c.s;w.style.color=c.c==='red'?'#d2453a':'#23303a';
+      w.onclick=()=>selectWaste();if(sel&&sel.from==='waste')w.style.outline='4px solid #f0b400';}
+    top.append(w);
+    found.forEach((f,i)=>{
+      const slot=el('div','sol-slot'+(f.length?' filled':''));
+      if(f.length){const c=f[f.length-1];slot.textContent=c.r+c.s;slot.style.color=c.c==='red'?'#d2453a':'#23303a';}
+      else slot.textContent=SUITS[i].s;slot.style.opacity=f.length?1:.4;
+      slot.onclick=()=>toFound(i);top.append(slot);
+    });
+    board.innerHTML='';
+    cols.forEach((col,ci)=>{
+      const cEl=el('div','sol-col');
+      if(!col.length){cEl.onclick=()=>toCol(ci);}
+      col.forEach((card,idx)=>{
+        const ce=el('div','pcard '+card.c+(card.up?'':' down'));
+        if(card.up)ce.textContent=card.r+card.s;
+        if(sel&&sel.from==='col'&&sel.col===ci&&sel.idx===idx)ce.classList.add('sel');
+        ce.onclick=(e)=>{e.stopPropagation();clickCard(ci,idx);};
+        cEl.append(ce);
+      });
+      board.append(cEl);
+    });
+    if(found.every(f=>f.length===13)){status.textContent=T('🎉 ניצחתם! סידרתם הכל');}
+  }
+  function drawStock(){
+    if(!stock.length){stock=waste.reverse().map(c=>(c.up=false,c));waste=[];}
+    else{const c=stock.pop();c.up=true;waste.push(c);}
+    sel=null;draw();
+  }
+  function selectWaste(){sel={from:'waste'};draw();}
+  function clickCard(ci,idx){
+    const col=cols[ci];const card=col[idx];
+    if(!card.up){if(idx===col.length-1){card.up=true;sel=null;draw();}return;}
+    if(sel){tryMoveToCol(ci);return;}
+    if(idx===col.length-1||canStack(col,idx))sel={from:'col',col:ci,idx};
+    draw();
+  }
+  function canStack(col,idx){for(let i=idx;i<col.length-1;i++){if(!(col[i].ri===col[i+1].ri+1&&col[i].c!==col[i+1].c))return false;}return true;}
+  function toCol(ci){if(sel)tryMoveToCol(ci);}
+  function tryMoveToCol(ci){
+    const target=cols[ci];const top=target[target.length-1];
+    let moving;
+    if(sel.from==='waste')moving=[waste[waste.length-1]];
+    else moving=cols[sel.col].slice(sel.idx);
+    const first=moving[0];
+    const ok=(!top&&first.r==='K')||(top&&top.up&&top.ri===first.ri+1&&top.c!==first.c);
+    if(ok){
+      if(sel.from==='waste')waste.pop();else cols[sel.col].splice(sel.idx);
+      moving.forEach(m=>target.push(m));
+    }
+    sel=null;draw();
+  }
+  function toFound(i){
+    if(!sel)return;
+    let card;
+    if(sel.from==='waste')card=waste[waste.length-1];
+    else{const col=cols[sel.col];if(sel.idx!==col.length-1){sel=null;draw();return;}card=col[col.length-1];}
+    const f=found[i];
+    const ok=(card.si===i)&&((!f.length&&card.r==='A')||(f.length&&f[f.length-1].ri===card.ri-1));
+    if(ok){f.push(card);if(sel.from==='waste')waste.pop();else cols[sel.col].pop();}
+    sel=null;draw();
+  }
+  reset.onclick=init;init();
+};
+
+/* ============================================================
+   9) CHESS (full legal-ish moves, simple greedy computer)
+   ============================================================ */
+builders.chess = function(root){
+  // board[r][c] = piece char, white = upper symbols set, we use unicode
+  const W={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙'};
+  const Bk={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'};
+  let B,sel,turn,over,moves;
+  const p=panel();
+  const status=el('div','status');
+  const boardEl=el('div','chess');
+  p.append(status,boardEl);
+  const ctr=el('div','controls');const reset=el('button','btn','משחק חדש');ctr.append(reset);p.append(ctr);
+  p.append(howBox('שחמט',[
+    'אתם הכלים הלבנים (למטה), המחשב השחורים.',
+    'לוחצים על כלי ואז על משבצת מסומנת כדי לזוז.',
+    'כל כלי זז לפי חוקי השחמט. המטרה: לאכול את המלך של היריב.'
+  ]));
+  root.append(p);
+
+  function init(){
+    B=[
+      ['r','n','b','q','k','b','n','r'],
+      ['p','p','p','p','p','p','p','p'],
+      ['','','','','','','',''],
+      ['','','','','','','',''],
+      ['','','','','','','',''],
+      ['','','','','','','',''],
+      ['P','P','P','P','P','P','P','P'],
+      ['R','N','B','Q','K','B','N','R']
+    ];
+    sel=null;turn='w';over=false;status.textContent=T('התור שלכם (לבן)');draw();
+  }
+  const isW=p=>p&&p===p.toUpperCase();
+  const isB=p=>p&&p===p.toLowerCase();
+  const inb=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+  function glyph(p){if(!p)return'';const u=p.toUpperCase();return isW(p)?W[u]:Bk[u];}
+  function moveList(r,c,b){
+    const p=b[r][c];if(!p)return[];const out=[];const mine=isW(p)?isW:isB;const foe=isW(p)?isB:isW;
+    const add=(nr,nc)=>{if(inb(nr,nc)&&!(b[nr][nc]&&mine(b[nr][nc])))out.push([nr,nc]);};
+    const ray=(dirs)=>{for(const[dr,dc]of dirs){let nr=r+dr,nc=c+dc;while(inb(nr,nc)){if(b[nr][nc]){if(foe(b[nr][nc]))out.push([nr,nc]);break;}out.push([nr,nc]);nr+=dr;nc+=dc;}}};
+    const u=p.toUpperCase();
+    if(u==='P'){const dir=isW(p)?-1:1,start=isW(p)?6:1;
+      if(inb(r+dir,c)&&!b[r+dir][c]){out.push([r+dir,c]);if(r===start&&!b[r+2*dir][c])out.push([r+2*dir,c]);}
+      for(const dc of[-1,1]){const nr=r+dir,nc=c+dc;if(inb(nr,nc)&&b[nr][nc]&&foe(b[nr][nc]))out.push([nr,nc]);}
+    }else if(u==='N'){[[-2,-1],[-2,1],[2,-1],[2,1],[-1,-2],[-1,2],[1,-2],[1,2]].forEach(([dr,dc])=>add(r+dr,c+dc));}
+    else if(u==='B')ray([[1,1],[1,-1],[-1,1],[-1,-1]]);
+    else if(u==='R')ray([[1,0],[-1,0],[0,1],[0,-1]]);
+    else if(u==='Q')ray([[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]);
+    else if(u==='K')[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([dr,dc])=>add(r+dr,c+dc));
+    return out;
+  }
+  function draw(){
+    boardEl.innerHTML='';
+    const legal=sel?moveList(sel[0],sel[1],B):[];
+    for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+      const sq=el('div','sq '+((r+c)%2===0?'light':'dark'));
+      if(sel&&sel[0]===r&&sel[1]===c)sq.classList.add('sel');
+      if(legal.some(m=>m[0]===r&&m[1]===c))sq.classList.add('move');
+      sq.textContent=glyph(B[r][c]);
+      sq.onclick=()=>click(r,c);boardEl.append(sq);
+    }
+  }
+  function click(r,c){
+    if(over||turn!=='w')return;
+    const p=B[r][c];
+    if(isW(p)){sel=[r,c];draw();return;}
+    if(sel){
+      const legal=moveList(sel[0],sel[1],B);
+      if(legal.some(m=>m[0]===r&&m[1]===c)){
+        doMove(sel[0],sel[1],r,c);sel=null;draw();
+        if(over)return;turn='b';status.textContent=T('המחשב חושב…');setTimeout(cpu,500);
+      }
+    }
+  }
+  function doMove(r,c,nr,nc){
+    const target=B[nr][nc];
+    if(target&&target.toUpperCase()==='K'){over=true;}
+    B[nr][nc]=B[r][c];B[r][c]='';
+    // promote
+    if(B[nr][nc]==='P'&&nr===0)B[nr][nc]='Q';
+    if(B[nr][nc]==='p'&&nr===7)B[nr][nc]='q';
+    if(over){status.textContent=T(isW(B[nr][nc])?'🎉 ניצחתם! אכלתם את המלך':'המחשב ניצח — נסו שוב!');}
+  }
+  function cpu(){
+    // gather black moves, prefer captures (greedy by value)
+    const val={P:1,N:3,B:3,R:5,Q:9,K:100};
+    let best=null,bestScore=-1;
+    const all=[];
+    for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(isB(B[r][c])){
+      moveList(r,c,B).forEach(m=>{
+        const cap=B[m[0]][m[1]];const sc=cap?val[cap.toUpperCase()]:0;
+        all.push({r,c,nr:m[0],nc:m[1],sc});
+        if(sc>bestScore){bestScore=sc;best={r,c,nr:m[0],nc:m[1]};}
+      });
+    }
+    if(!all.length){status.textContent=T('🎉 ניצחתם! למחשב אין מהלכים');over=true;return;}
+    if(bestScore===0)best=all[Math.floor(Math.random()*all.length)];
+    doMove(best.r,best.c,best.nr,best.nc);draw();
+    if(over)return;turn='w';status.textContent=T('התור שלכם (לבן)');
+  }
+  reset.onclick=init;init();
+};
+
+/* ============================================================
+   10) BUBBLE POP (same-color groups)
+   ============================================================ */
+builders.bubbles = function(root){
+  const R=10,C=9,COLORS=4;
+  let grid,score,over;
+  const p=panel();
+  const status=el('div','status');
+  const bub=el('div','bub');bub.style.gridTemplateColumns=`repeat(${C},1fr)`;
+  p.append(status,bub);
+  const ctr=el('div','controls');const reset=el('button','btn','לוח חדש');ctr.append(reset);p.append(ctr);
+  p.append(howBox('פיצוץ בלונים',[
+    'לוחצים על בלון שיש לידו עוד בלונים באותו צבע.',
+    'כל הקבוצה מתפוצצת — וככל שהקבוצה גדולה, יותר נקודות.',
+    'הבלונים שמעל נופלים למטה. נסו לפוצץ את כל הלוח!'
+  ]));
+  root.append(p);
+
+  function init(){
+    grid=Array.from({length:R},()=>Array.from({length:C},()=>Math.floor(Math.random()*COLORS)));
+    score=0;over=false;status.textContent=T('ניקוד: 0');draw();
+  }
+  function draw(){
+    bub.innerHTML='';
+    for(let r=0;r<R;r++)for(let c=0;c<C;c++){
+      const v=grid[r][c];
+      const b=el('button',v<0?'empty':'c'+v);
+      if(v>=0)b.onclick=()=>pop(r,c);
+      bub.append(b);
+    }
+    if(grid.every(row=>row.every(v=>v<0)))status.textContent=T('🎉 מושלם! ניקית את כל הלוח · ניקוד: '+score);
+  }
+  function group(r,c){
+    const color=grid[r][c];if(color<0)return[];
+    const seen=new Set(),stack=[[r,c]],out=[];
+    while(stack.length){const[y,x]=stack.pop();const k=y+','+x;if(seen.has(k))continue;seen.add(k);
+      if(y<0||y>=R||x<0||x>=C||grid[y][x]!==color)continue;out.push([y,x]);
+      stack.push([y+1,x],[y-1,x],[y,x+1],[y,x-1]);}
+    return out;
+  }
+  function pop(r,c){
+    const g=group(r,c);if(g.length<2){status.textContent=T('צריך לפחות 2 בלונים באותו צבע · ניקוד: '+score);return;}
+    g.forEach(([y,x])=>grid[y][x]=-1);
+    score+=g.length*(g.length-1);
+    collapse();status.textContent=T('ניקוד: '+score);draw();
+  }
+  function collapse(){
+    // gravity down
+    for(let c=0;c<C;c++){
+      const col=[];for(let r=R-1;r>=0;r--)if(grid[r][c]>=0)col.push(grid[r][c]);
+      for(let r=R-1;r>=0;r--)grid[r][c]=col[R-1-r]!==undefined?col[R-1-r]:-1;
+    }
+    // shift empty columns left
+    let write=0;
+    for(let c=0;c<C;c++){if(grid.some(row=>row[c]>=0)){if(write!==c)for(let r=0;r<R;r++){grid[r][write]=grid[r][c];grid[r][c]=-1;}write++;}}
+  }
+  reset.onclick=init;init();
+};
+
+/* ============================================================
+   11) MAZE CHASE (original Pac-style, no IP)
+   ============================================================ */
+builders.maze = function(root){
+  const MAP=[
+    "#############",
+    "#...........#",
+    "#.###.#.###.#",
+    "#.#.......#.#",
+    "#.#.##.##.#.#",
+    "#.....#.....#",
+    "#.##.###.##.#",
+    "#..........G#",
+    "#.##.###.##.#",
+    "#P..........#",
+    "#############",
+  ];
+  let cells,px,py,ghosts,dots,score,over,raf;
+  const p=panel();
+  const status=el('div','status');
+  const canvas=el('canvas');canvas.width=390;canvas.height=330;canvas.style.maxWidth='100%';canvas.style.display='block';canvas.style.margin='0 auto';canvas.style.borderRadius='16px';canvas.style.boxShadow='var(--shadow-lg)';
+  p.append(status,canvas);
+  const pad=el('div','controls');
+  ['⬆️','⬇️','⬅️','➡️'].forEach((a,i)=>{const b=el('button','btn ghost',a);b.style.fontSize='26px';b.onclick=()=>move(['up','down','left','right'][i]);pad.append(b);});
+  p.append(pad);
+  const ctr=el('div','controls');const reset=el('button','btn','משחק חדש');ctr.append(reset);p.append(ctr);
+  p.append(howBox('מרדף במבוך',[
+    'הזיזו את העיגול הצהוב עם החיצים (או החצים במקלדת).',
+    'אספו את כל הנקודות הלבנות.',
+    'היזהרו מהרודפים האדומים — אם נוגעים בכם, מפסידים!'
+  ]));
+  root.append(p);
+
+  const TS=30;
+  function init(){
+    cells=MAP.map(r=>r.split(''));dots=0;score=0;over=false;ghosts=[];
+    cells.forEach((row,y)=>row.forEach((ch,x)=>{
+      if(ch==='P'){px=x;py=y;cells[y][x]='.';}
+      if(ch==='G'){ghosts.push({x,y,dx:0,dy:0});cells[y][x]='.';}
+      if(cells[y][x]==='.')dots++;
+    }));
+    // a second ghost
+    ghosts.push({x:1,y:1,dx:0,dy:0});cells[1][1]='.';if(cells[1][1]==='.')dots++;
+    status.textContent=T('נקודות שנותרו: '+dots);render();loop();
+  }
+  function isWall(x,y){return cells[y]?.[x]==='#';}
+  function move(dir){
+    if(over)return;
+    let nx=px,ny=py;
+    if(dir==='up')ny--;if(dir==='down')ny++;if(dir==='left')nx--;if(dir==='right')nx++;
+    if(!isWall(nx,ny)){px=nx;py=ny;if(cells[ny][nx]==='.'){cells[ny][nx]=' ';dots--;score++;}}
+    status.textContent=T('נקודות שנותרו: '+dots);
+    if(dots===0){over=true;status.textContent=T('🎉 ניצחתם! אספתם הכל');}
+    render();checkHit();
+  }
+  function stepGhosts(){
+    if(over)return;
+    ghosts.forEach(g=>{
+      const opts=[[0,-1],[0,1],[-1,0],[1,0]].filter(([dx,dy])=>!isWall(g.x+dx,g.y+dy));
+      // bias toward player
+      opts.sort((a,b)=>(Math.abs(g.x+a[0]-px)+Math.abs(g.y+a[1]-py))-(Math.abs(g.x+b[0]-px)+Math.abs(g.y+b[1]-py)));
+      const pick=Math.random()<0.6?opts[0]:opts[Math.floor(Math.random()*opts.length)];
+      if(pick){g.x+=pick[0];g.y+=pick[1];}
+    });
+    render();checkHit();
+  }
+  function checkHit(){
+    if(ghosts.some(g=>g.x===px&&g.y===py)){over=true;status.textContent=T('נתפסתם! 👻 נסו שוב');render();}
+  }
+  let last=0;
+  function loop(t){
+    if(over||!canvas.isConnected)return;
+    if(t-last>520){last=t;stepGhosts();}
+    raf=requestAnimationFrame(loop);
+  }
+  function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+  function render(){
+    const ctx=canvas.getContext('2d');
+    const bg=ctx.createLinearGradient(0,0,0,canvas.height);bg.addColorStop(0,'#13262f');bg.addColorStop(1,'#0c1a21');
+    ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);
+    cells.forEach((row,y)=>row.forEach((ch,x)=>{
+      if(ch==='#'){
+        const g=ctx.createLinearGradient(x*TS,y*TS,x*TS,y*TS+TS);g.addColorStop(0,'#3a8294');g.addColorStop(1,'#256170');
+        ctx.fillStyle=g;rr(ctx,x*TS+3,y*TS+3,TS-6,TS-6,7);ctx.fill();
+      } else if(ch==='.'){
+        ctx.fillStyle='#ffe9a8';ctx.shadowColor='rgba(255,220,120,.8)';ctx.shadowBlur=6;
+        ctx.beginPath();ctx.arc(x*TS+TS/2,y*TS+TS/2,3.8,0,7);ctx.fill();ctx.shadowBlur=0;
+      }
+    }));
+    // player
+    const pg=ctx.createRadialGradient(px*TS+TS/2-4,py*TS+TS/2-4,2,px*TS+TS/2,py*TS+TS/2,TS/2);
+    pg.addColorStop(0,'#fff0b0');pg.addColorStop(1,'#f1b820');
+    ctx.fillStyle=pg;ctx.shadowColor='rgba(241,184,32,.6)';ctx.shadowBlur=10;
+    ctx.beginPath();ctx.arc(px*TS+TS/2,py*TS+TS/2,TS/2-4,0,7);ctx.fill();ctx.shadowBlur=0;
+    ghosts.forEach(g=>{
+      const gg=ctx.createRadialGradient(g.x*TS+TS/2-4,g.y*TS+TS/2-4,2,g.x*TS+TS/2,g.y*TS+TS/2,TS/2);
+      gg.addColorStop(0,'#ff9a90');gg.addColorStop(1,'#e0463a');
+      ctx.fillStyle=gg;ctx.shadowColor='rgba(224,70,58,.5)';ctx.shadowBlur=8;
+      ctx.beginPath();ctx.arc(g.x*TS+TS/2,g.y*TS+TS/2,TS/2-4,0,7);ctx.fill();ctx.shadowBlur=0;
+    });
+  }
+  function key(e){
+    if(!canvas.isConnected||!document.getElementById('game-screen').classList.contains('active'))return;
+    const m={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};if(m[e.key]){e.preventDefault();move(m[e.key]);}
+  }
+  document.addEventListener('keydown',key);
+  reset.onclick=()=>{cancelAnimationFrame(raf);init();};
+  init();
+};
+
+/* ============================================================
+   12) SLIDING PUZZLE (3x3 numbers)
+   ============================================================ */
+builders.puzzle = function(root){
+  let tiles,moves,size=3;
+  const p=panel();
+  const status=el('div','status');
+  const g=el('div','puz');
+  p.append(status,g);
+  const ctr=el('div','controls');const shuffle=el('button','btn','ערבוב חדש');ctr.append(shuffle);p.append(ctr);
+  p.append(howBox('פאזל הזזה',[
+    'יש שמונה משבצות ממוספרות ומשבצת ריקה אחת.',
+    'לוחצים על משבצת שצמודה לריק כדי להחליק אותה.',
+    'המטרה: לסדר את המספרים מ-1 עד 8 לפי הסדר.'
+  ]));
+  root.append(p);
+
+  function solved(){for(let i=0;i<8;i++)if(tiles[i]!==i+1)return false;return tiles[8]===0;}
+  function init(){
+    do{tiles=[1,2,3,4,5,6,7,8,0];for(let i=tiles.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[tiles[i],tiles[j]]=[tiles[j],tiles[i]];}}while(!solvable()||solved());
+    moves=0;status.textContent=T('סדרו 1 עד 8');draw();
+  }
+  function solvable(){let inv=0;const a=tiles.filter(x=>x);for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)if(a[i]>a[j])inv++;return inv%2===0;}
+  function draw(){
+    g.innerHTML='';
+    tiles.forEach((t,i)=>{
+      const b=el('button',t===0?'blank':null,t===0?'':String(t));
+      if(t!==0)b.onclick=()=>click(i);
+      g.append(b);
+    });
+    if(solved())status.textContent=T('🎉 כל הכבוד! פתרתם ב-'+moves+' מהלכים');
+  }
+  function click(i){
+    const blank=tiles.indexOf(0);const r=Math.floor(i/3),c=i%3,br=Math.floor(blank/3),bc=blank%3;
+    if(Math.abs(r-br)+Math.abs(c-bc)===1){[tiles[i],tiles[blank]]=[tiles[blank],tiles[i]];moves++;status.textContent=T('מהלכים: '+moves);draw();}
+  }
+  shuffle.onclick=init;init();
+};
+
+/* ============================================================
+   13) PARKING / UNBLOCK (get the red car out)
+   ============================================================ */
+builders.parking = function(root){
+  // 6x6 grid. cars: {id,x,y,len,dir:'h'|'v',color}. red car must reach right edge on row y=2.
+  const LEVEL=[
+    {id:'red',x:1,y:2,len:2,dir:'h',color:'#d8463b',target:true},
+    {id:'a',x:0,y:0,len:2,dir:'h',color:'#37a05c'},
+    {id:'b',x:3,y:0,len:3,dir:'v',color:'#1f7a8c'},
+    {id:'c',x:0,y:3,len:3,dir:'v',color:'#e6a82e'},
+    {id:'d',x:3,y:3,len:2,dir:'h',color:'#8e5fc9'},
+    {id:'e',x:5,y:3,len:3,dir:'v',color:'#e8923f'},
+    {id:'f',x:2,y:5,len:2,dir:'h',color:'#3a6ea5'},
+  ];
+  let cars,over,selId,moves;
+  const p=panel();
+  const status=el('div','status');
+  const stage=el('div','park-stage');
+  const board=el('div','park');
+  const exit=el('div','park-exit','▶');
+  stage.append(board,exit);
+  const hint=el('div','park-hint','לחצו על מכונית כדי לבחור אותה, ואז על אחד החיצים');
+  p.append(status,stage,hint);
+  const moveCtr=el('div','controls');
+  const reset=el('button','btn','מהתחלה');
+  moveCtr.append(reset);
+  p.append(moveCtr);
+  p.append(howBox('חניית רכב',[
+    'המטרה: להוציא את המכונית האדומה 🚗 מהיציאה שמימין.',
+    'לוחצים על מכונית כדי לבחור אותה — ואז מופיעים חיצים להזיז אותה.',
+    'כל מכונית זזה רק בכיוון שלה (לאורך או לרוחב). פנו את הדרך לאדומה!'
+  ]));
+  root.append(p);
+
+  function init(){cars=LEVEL.map(c=>({...c}));over=false;selId=null;moves=0;status.textContent=T('הוציאו את האדומה ←');draw();}
+  function occupied(except){
+    const occ={};
+    cars.forEach(c=>{if(c.id===except)return;for(let i=0;i<c.len;i++){const x=c.dir==='h'?c.x+i:c.x,y=c.dir==='v'?c.y+i:c.y;occ[x+','+y]=true;}});
+    return occ;
+  }
+  function canMove(car,delta){
+    const occ=occupied(car.id);
+    let nx=car.x,ny=car.y;if(car.dir==='h')nx+=delta;else ny+=delta;
+    if(nx<0||ny<0)return false;
+    const endX=car.dir==='h'?nx+car.len-1:nx,endY=car.dir==='v'?ny+car.len-1:ny;
+    if(endX>5||endY>5)return false;
+    for(let i=0;i<car.len;i++){const x=car.dir==='h'?nx+i:nx,y=car.dir==='v'?ny+i:ny;if(occ[x+','+y])return false;}
+    return true;
+  }
+  function step(car,delta){
+    if(over)return;
+    if(canMove(car,delta)){if(car.dir==='h')car.x+=delta;else car.y+=delta;moves++;draw();checkWin();}
+  }
+  function checkWin(){
+    const red=cars.find(c=>c.target);
+    if(red.x+red.len-1>=5){over=true;selId=null;status.textContent=T('🎉 ניצחתם! הוצאתם את המכונית ב-'+moves+' מהלכים');draw();}
+  }
+  function draw(){
+    board.innerHTML='';
+    // background cells
+    for(let i=0;i<36;i++)board.append(el('div','cell'));
+    // cars as grid items
+    cars.forEach(c=>{
+      const d=el('div','car'+(c.target?' red':'')+(selId===c.id?' sel':''),c.target?'🚗':'');
+      d.style.background=`linear-gradient(160deg, ${shade(c.color,18)}, ${c.color})`;
+      // grid lines are 1-based; columns count from the right in RTL, but grid-column uses logical lines.
+      // We use explicit column/row line numbers from the left by switching board to LTR internally.
+      if(c.dir==='h'){
+        d.style.gridColumn=(c.x+1)+' / span '+c.len;
+        d.style.gridRow=(c.y+1);
+      }else{
+        d.style.gridColumn=(c.x+1);
+        d.style.gridRow=(c.y+1)+' / span '+c.len;
+      }
+      d.onclick=(e)=>{e.stopPropagation();select(c.id);};
+      board.append(d);
+    });
+    renderControls();
+  }
+  function renderControls(){
+    moveCtr.innerHTML='';
+    const car=cars.find(c=>c.id===selId);
+    if(car&&!over){
+      const back=el('button','btn',car.dir==='h'?'◀ שמאלה':'▲ למעלה');
+      const fwd=el('button','btn',car.dir==='h'?'ימינה ▶':'למטה ▼');
+      back.disabled=!canMove(car,-1);
+      fwd.disabled=!canMove(car,1);
+      back.style.opacity=back.disabled?.4:1;
+      fwd.style.opacity=fwd.disabled?.4:1;
+      back.onclick=()=>step(car,-1);
+      fwd.onclick=()=>step(car,1);
+      moveCtr.append(back,fwd);
+    }
+    moveCtr.append(reset);
+  }
+  function select(id){selId=(selId===id?null:id);status.textContent=T(selId?'בחרתם מכונית — הזיזו אותה':'הוציאו את האדומה ←');draw();}
+  // shade helper: lighten a hex color
+  function shade(hex,amt){
+    const n=parseInt(hex.slice(1),16);
+    let r=(n>>16)+amt,g=((n>>8)&255)+amt,b=(n&255)+amt;
+    r=Math.min(255,r);g=Math.min(255,g);b=Math.min(255,b);
+    return '#'+((r<<16)|(g<<8)|b).toString(16).padStart(6,'0');
+  }
+  board.onclick=()=>{if(selId){selId=null;draw();}};
+  reset.onclick=init;
+  init();
+};
+
+/* ============================================================
+   14) SUDOKU (4x4, easy)
+   ============================================================ */
+builders.sudoku = function(root){
+  const PUZZLES=[
+    {p:[0,2,0,4, 0,0,0,2, 2,0,0,0, 3,0,1,0], s:[1,2,3,4, 4,3,1,2, 2,1,4,3, 3,4,1,2]},
+    {p:[1,0,0,0, 0,0,2,0, 0,4,0,0, 0,0,0,3], s:[1,2,3,4, 3,4,2,1, 2,4,1,3, 4,1,2,3]},
+  ];
+  // generate a valid solved 4x4 then blank some
+  function gen(){
+    const base=[[1,2,3,4],[3,4,1,2],[2,1,4,3],[4,3,2,1]];
+    // shuffle rows within bands and cols within stacks + relabel
+    let g=base.map(r=>r.slice());
+    const perm=[1,2,3,4].sort(()=>Math.random()-.5);
+    g=g.map(r=>r.map(v=>perm[v-1]));
+    if(Math.random()<.5)[g[0],g[1]]=[g[1],g[0]];
+    if(Math.random()<.5)[g[2],g[3]]=[g[3],g[2]];
+    if(Math.random()<.5)g.forEach(r=>[r[0],r[1]]=[r[1],r[0]]);
+    if(Math.random()<.5)g.forEach(r=>[r[2],r[3]]=[r[3],r[2]]);
+    const sol=g.flat();
+    const puz=sol.slice();
+    let blanks=9;const idx=[...Array(16).keys()].sort(()=>Math.random()-.5);
+    for(let i=0;i<blanks;i++)puz[idx[i]]=0;
+    return {p:puz,s:sol};
+  }
+  let cur;
+  const p=panel();
+  const status=el('div','status');
+  const g=el('div','sudoku');
+  p.append(status,g);
+  const ctr=el('div','controls');
+  const check=el('button','btn','בדיקה');
+  const reset=el('button','btn ghost','חידה חדשה');
+  ctr.append(check,reset);p.append(ctr);
+  p.append(howBox('סודוקו',[
+    'מלאו את הלוח בספרות 1 עד 4.',
+    'בכל שורה, בכל טור ובכל ריבוע 2×2 — כל ספרה מופיעה פעם אחת בלבד.',
+    'הספרות האפורות נתונות מראש. לחצו "בדיקה" כדי לראות אם פתרתם נכון.'
+  ]));
+  root.append(p);
+
+  function init(){cur=gen();status.textContent=T('מלאו את כל המשבצות');draw();}
+  function draw(){
+    g.innerHTML='';
+    cur.p.forEach((v,i)=>{
+      const inp=document.createElement('input');
+      inp.type='text';inp.inputMode='numeric';inp.maxLength=1;
+      if(v!==0){inp.value=v;inp.readOnly=true;inp.className='given';}
+      else inp.oninput=()=>{inp.value=inp.value.replace(/[^1-4]/g,'');inp.classList.remove('bad');};
+      inp.dataset.i=i;g.append(inp);
+    });
+  }
+  check.onclick=()=>{
+    const inputs=g.querySelectorAll('input');let ok=true,full=true;
+    inputs.forEach((inp,i)=>{
+      inp.classList.remove('bad');
+      const val=parseInt(inp.value||'0');
+      if(val===0){full=false;return;}
+      if(val!==cur.s[i]){ok=false;if(!inp.readOnly)inp.classList.add('bad');}
+    });
+    if(!full){status.textContent=T('יש עוד משבצות ריקות');}
+    else if(ok){status.textContent=T('🎉 כל הכבוד! פתרתם נכון');}
+    else{status.textContent=T('יש טעויות (מסומנות באדום) — נסו שוב');}
+  };
+  reset.onclick=init;init();
+};
+
+/* ============================================================
+   15) TRIVIA QUIZ
+   ============================================================ */
+builders.trivia = function(root){
+  const BANK={
+    easy:[
+      {q:'מהי בירת צרפת?',a:['פריז','לונדון','רומא','מדריד'],c:0},
+      {q:'איזה צבע מקבלים מערבוב כחול וצהוב?',a:['ירוק','כתום','סגול','חום'],c:0},
+      {q:'כמה ימים יש בשבוע?',a:['5','6','7','8'],c:2},
+      {q:'איזו חיה אומרת "מיאו"?',a:['כלב','חתול','פרה','סוס'],c:1},
+      {q:'מה צבעו של השמיים ביום בהיר?',a:['ירוק','אדום','כחול','צהוב'],c:2},
+      {q:'כמה אצבעות יש ביד אחת?',a:['4','5','6','10'],c:1},
+      {q:'איזה פרי הוא צהוב וארוך?',a:['תפוח','בננה','ענב','תות'],c:1},
+      {q:'מהו ההפך מ"חם"?',a:['גדול','קר','רטוב','מהיר'],c:1},
+      {q:'כמה עונות יש בשנה?',a:['2','3','4','5'],c:2},
+      {q:'איזה בעל חיים נובח?',a:['חתול','כלב','דג','ציפור'],c:1},
+      {q:'מה שותים בבוקר וחם?',a:['מיץ','קפה','מים קרים','חלב קר'],c:1},
+      {q:'איזה כוכב מאיר לנו ביום?',a:['הירח','השמש','מאדים','נוגה'],c:1},
+      {q:'כמה זה 2 ועוד 2?',a:['3','4','5','6'],c:1},
+      {q:'איזה צבע יש לדשא?',a:['כחול','ירוק','אדום','שחור'],c:1},
+      {q:'איפה דגים חיים?',a:['באוויר','במים','בעץ','בחול'],c:1},
+      {q:'מה עוזר לנו לראות?',a:['אוזניים','עיניים','ידיים','רגליים'],c:1},
+      {q:'איזה יום בא אחרי יום ראשון?',a:['שבת','שני','שלישי','חמישי'],c:1},
+      {q:'מהו ההפך מ"גדול"?',a:['רחב','קטן','ארוך','כבד'],c:1},
+      {q:'איזה בעל חיים נותן לנו חלב?',a:['תרנגולת','פרה','דג','חתול'],c:1},
+      {q:'כמה גלגלים יש לאופניים?',a:['1','2','3','4'],c:1}
+    ],
+    medium:[
+      {q:'מי כתב את "המלט"?',a:['דיקנס','שייקספיר','טולסטוי','הומרוס'],c:1},
+      {q:'איזה כוכב לכת הוא הקרוב ביותר לשמש?',a:['נוגה','כדור הארץ','חמה','מאדים'],c:2},
+      {q:'מהו הים הגדול בעולם?',a:['הים התיכון','הים השחור','האוקיינוס השקט','ים סוף'],c:2},
+      {q:'כמה ימים יש בשנה מעוברת?',a:['365','366','364','360'],c:1},
+      {q:'איזו חיה היא היונק הגדול בעולם?',a:['פיל','לוויתן כחול','ג׳ירפה','קרנף'],c:1},
+      {q:'באיזו יבשת נמצאת מצרים?',a:['אסיה','אירופה','אפריקה','אמריקה'],c:2},
+      {q:'כמה צבעים יש בקשת?',a:['5','6','7','8'],c:2},
+      {q:'מהי בירת איטליה?',a:['מילאנו','רומא','ונציה','נאפולי'],c:1},
+      {q:'מי צייר את המונה ליזה?',a:['ואן גוך','פיקאסו','לאונרדו דה וינצ׳י','רמברנדט'],c:2},
+      {q:'כמה יבשות יש בעולם?',a:['5','6','7','8'],c:2},
+      {q:'מהו האיבר הגדול בגוף האדם?',a:['הלב','העור','הכבד','המוח'],c:1},
+      {q:'איזה גז אנחנו נושמים כדי לחיות?',a:['חנקן','חמצן','פחמן דו־חמצני','מימן'],c:1},
+      {q:'מהי בירת ספרד?',a:['ברצלונה','מדריד','סביליה','ולנסיה'],c:1},
+      {q:'כמה שחקנים יש בקבוצת כדורגל על המגרש?',a:['9','10','11','12'],c:2},
+      {q:'איזה מתכת נמשכת על ידי מגנט?',a:['זהב','ברזל','נחושת','כסף'],c:1},
+      {q:'מהו הנהר הארוך בעולם?',a:['הנילוס','האמזונס','הירדן','הדנובה'],c:0},
+      {q:'כמה שיניים יש למבוגר בריא?',a:['28','30','32','34'],c:2},
+      {q:'מי המציא את הנורה החשמלית?',a:['איינשטיין','אדיסון','ניוטון','גלילאו'],c:1},
+      {q:'מהי בירת יוון?',a:['אתונה','ספרטה','רודוס','קורפו'],c:0},
+      {q:'באיזו מדינה נמצא מגדל אייפל?',a:['איטליה','צרפת','ספרד','אנגליה'],c:1},
+      {q:'כמה זה 12 כפול 3?',a:['24','36','48','15'],c:1},
+      {q:'איזה חלק בצמח קולט אור שמש?',a:['השורש','העלה','הגזע','הפרח'],c:1},
+      {q:'מהי בירת אנגליה?',a:['מנצ׳סטר','לונדון','ליברפול','אוקספורד'],c:1},
+      {q:'איזה כלי נגינה יש לו 88 קלידים?',a:['גיטרה','פסנתר','כינור','חליל'],c:1}
+    ],
+    hard:[
+      {q:'באיזו שנה הסתיימה מלחמת העולם השנייה?',a:['1943','1945','1948','1950'],c:1},
+      {q:'מהו היסוד הכימי עם הסמל O?',a:['זהב','חמצן','ברזל','אוסמיום'],c:1},
+      {q:'מי פיתח את תורת היחסות?',a:['ניוטון','איינשטיין','הוקינג','בוהר'],c:1},
+      {q:'מהי בירת אוסטרליה?',a:['סידני','מלבורן','קנברה','פרת׳'],c:2},
+      {q:'כמה עצמות יש בגוף אדם בוגר?',a:['186','206','226','246'],c:1},
+      {q:'מיהו מחבר "מלחמה ושלום"?',a:['דוסטויבסקי','טולסטוי','צ׳כוב','גוגול'],c:1},
+      {q:'מהו כוכב הלכת הגדול במערכת השמש?',a:['שבתאי','צדק','נפטון','אורנוס'],c:1},
+      {q:'באיזו שנה נחתו לראשונה על הירח?',a:['1965','1969','1972','1961'],c:1},
+      {q:'מהו הסמל הכימי של זהב?',a:['Go','Au','Ag','Gd'],c:1},
+      {q:'איזה צייר חתך את אוזנו?',a:['מונה','ואן גוך','דגה','סזאן'],c:1},
+      {q:'מהי המדינה הגדולה בעולם בשטח?',a:['קנדה','סין','רוסיה','ארה״ב'],c:2},
+      {q:'מי כתב את "האודיסאה"?',a:['וירגיליוס','הומרוס','סופוקלס','אובידיוס'],c:1},
+      {q:'מהי היחידה למדידת עוצמת רעידת אדמה?',a:['צלזיוס','ריכטר','וואט','הרץ'],c:1},
+      {q:'איזה איבר מייצר אינסולין?',a:['הכבד','הלבלב','הכליה','הטחול'],c:1},
+      {q:'מהי בירת קנדה?',a:['טורונטו','אוטווה','ונקובר','מונטריאול'],c:1},
+      {q:'כמה זה שורש ריבועי של 144?',a:['10','12','14','16'],c:1},
+      {q:'מי היה הפילוסוף שלימד את אלכסנדר הגדול?',a:['סוקרטס','אפלטון','אריסטו','פיתגורס'],c:2},
+      {q:'מהו הכוכב הקרוב ביותר לכדור הארץ (מלבד השמש)?',a:['סיריוס','פרוקסימה קנטאורי','ותד הצפון','וגה'],c:1},
+      {q:'באיזו יבשת נמצאת מדבר סהרה?',a:['אסיה','אפריקה','אוסטרליה','דרום אמריקה'],c:1},
+      {q:'מהו היסוד הנפוץ ביותר ביקום?',a:['חמצן','מימן','פחמן','הליום'],c:1},
+      {q:'מי הלחין את הסימפוניה התשיעית המפורסמת?',a:['מוצרט','בטהובן','באך','שופן'],c:1},
+      {q:'מהי בירת ברזיל?',a:['ריו דה ז׳ניירו','סאו פאולו','ברזיליה','סלבדור'],c:2},
+      {q:'כמה זה 15 בריבוע?',a:['205','225','245','200'],c:1},
+      {q:'מי גילה את כוח הכבידה לפי הסיפור על התפוח?',a:['גלילאו','ניוטון','קופרניקוס','קפלר'],c:1}
+    ]
+  };
+  const PER_ROUND=8;
+  let level='easy';
+  // persistent no-repeat bags per level (survive across "new quiz")
+  const bags={easy:[],medium:[],hard:[]};
+  let round,idx,score;
+  const p=panel();
+  const status=el('div','status');
+  const diffRow=el('div','diff-row');
+  const qEl=el('div','trivia-q');
+  const opts=el('div','trivia-opts');
+  const sc=el('div','trivia-score');
+  p.append(status,diffRow,qEl,opts,sc);
+  const ctr=el('div','controls');const reset=el('button','btn','חידון חדש');ctr.append(reset);p.append(ctr);
+  p.append(howBox('חידון ידע',[
+    'בוחרים דרגת קושי למעלה (קל / בינוני / קשה).',
+    'בכל שאלה יש ארבע תשובות — בחרו את הנכונה. תשובה נכונה נצבעת בירוק, שגויה באדום.',
+    'בכל חידון חדש מקבלים שאלות אחרות — שאלה לא חוזרת עד שנגמרות כל השאלות בדרגה.'
+  ]));
+  root.append(p);
+
+  function refill(lv){bags[lv]=BANK[lv].map((_,i)=>i);for(let i=bags[lv].length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bags[lv][i],bags[lv][j]]=[bags[lv][j],bags[lv][i]];}}
+  function drawDiff(){
+    diffRow.innerHTML='';
+    [['easy','קל'],['medium','בינוני'],['hard','קשה']].forEach(([k,label])=>{
+      const b=el('button','diff-btn'+(level===k?' active':''),label);
+      b.onclick=()=>{level=k;init();};
+      diffRow.append(b);
+    });
+  }
+  function init(){
+    drawDiff();
+    // draw a round of unique question indices from the persistent bag
+    round=[];
+    for(let n=0;n<PER_ROUND;n++){
+      if(!bags[level].length)refill(level);
+      round.push(bags[level].pop());
+    }
+    idx=0;score=0;show();
+  }
+  function show(){
+    if(idx>=round.length){status.textContent=T('🎉 סיימתם!');qEl.textContent=T('הניקוד שלכם: '+score+' מתוך '+round.length);opts.innerHTML='';sc.textContent=T('');return;}
+    const q=BANK[level][round[idx]];
+    status.textContent=T('שאלה '+(idx+1)+' מתוך '+round.length);
+    qEl.textContent=T(q.q);sc.textContent=T('ניקוד: '+score);
+    opts.innerHTML='';
+    // shuffle answer order too, keep track of correct
+    const order=q.a.map((ans,i)=>({ans,correct:i===q.c})).sort(()=>Math.random()-.5);
+    order.forEach(o=>{
+      const b=el('button',null,o.ans);
+      b.onclick=()=>answer(b,o.correct);
+      opts.append(b);
+    });
+  }
+  function answer(btn,isCorrect){
+    const all=opts.querySelectorAll('button');all.forEach(b=>b.disabled=true);
+    if(isCorrect){btn.classList.add('right');score++;}
+    else{btn.classList.add('wrong');all.forEach(b=>{if(b.textContent===correctText())b.classList.add('right');});}
+    setTimeout(()=>{idx++;show();},1100);
+  }
+  function correctText(){const q=BANK[level][round[idx]];return q.a[q.c];}
+  reset.onclick=init;init();
+};
+
+/* ============================================================
+   16) 2048
+   ============================================================ */
+builders.g2048 = function(root){
+  let grid,score,over;
+  const p=panel();
+  const status=el('div','status');
+  const board=el('div','g2048');
+  p.append(status,board);
+  const pad=el('div','controls');
+  ['⬆️','⬇️','⬅️','➡️'].forEach((a,i)=>{const b=el('button','btn ghost',a);b.style.fontSize='26px';b.onclick=()=>move(['up','down','left','right'][i]);pad.append(b);});
+  p.append(pad);
+  const ctr=el('div','controls');const reset=el('button','btn','משחק חדש');ctr.append(reset);p.append(ctr);
+  p.append(howBox('2048',[
+    'הזיזו את כל הלוח עם החיצים (או חצים במקלדת).',
+    'שני ריבועים עם אותו מספר מתאחדים למספר כפול.',
+    'נסו להגיע לריבוע 2048!'
+  ]));
+  root.append(p);
+
+  function init(){grid=Array.from({length:4},()=>Array(4).fill(0));score=0;over=false;add();add();status.textContent=T('ניקוד: 0');draw();}
+  function add(){
+    const empty=[];grid.forEach((r,y)=>r.forEach((v,x)=>{if(!v)empty.push([y,x]);}));
+    if(!empty.length)return;const[y,x]=empty[Math.floor(Math.random()*empty.length)];grid[y][x]=Math.random()<.9?2:4;
+  }
+  function draw(){
+    board.innerHTML='';
+    grid.flat().forEach(v=>{const t=el('div','tile'+(v?' t'+v:''),v||'');board.append(t);});
+    if(over)status.textContent=T('נגמרו המהלכים 😟 ניקוד: '+score);
+    else if(grid.flat().includes(2048))status.textContent=T('🎉 הגעתם ל-2048! ניקוד: '+score);
+    else status.textContent=T('ניקוד: '+score);
+  }
+  function slide(row){
+    let a=row.filter(v=>v);
+    for(let i=0;i<a.length-1;i++)if(a[i]===a[i+1]){a[i]*=2;score+=a[i];a.splice(i+1,1);}
+    while(a.length<4)a.push(0);return a;
+  }
+  function move(dir){
+    if(over)return;
+    const before=JSON.stringify(grid);
+    if(dir==='left')grid=grid.map(slide);
+    if(dir==='right')grid=grid.map(r=>slide(r.slice().reverse()).reverse());
+    if(dir==='up'){grid=transpose(grid).map(slide);grid=transpose(grid);}
+    if(dir==='down'){grid=transpose(grid).map(r=>slide(r.slice().reverse()).reverse());grid=transpose(grid);}
+    if(JSON.stringify(grid)!==before){add();}
+    if(!canMove())over=true;
+    draw();
+  }
+  function transpose(m){return m[0].map((_,c)=>m.map(r=>r[c]));}
+  function canMove(){
+    if(grid.flat().includes(0))return true;
+    for(let y=0;y<4;y++)for(let x=0;x<4;x++){if(x<3&&grid[y][x]===grid[y][x+1])return true;if(y<3&&grid[y][x]===grid[y+1][x])return true;}
+    return false;
+  }
+  function key(e){
+    if(!board.isConnected||!document.getElementById('game-screen').classList.contains('active'))return;
+    const m={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};if(m[e.key]){e.preventDefault();move(m[e.key]);}
+  }
+  document.addEventListener('keydown',key);
+  reset.onclick=init;init();
+};
+
+/* ============================================================
+   17) REACTION TIME
+   ============================================================ */
+builders.reaction = function(root){
+  let state,startTime,timer,best=getHigh('reaction'),rounds;
+  const p=panel();
+  const status=el('div','status');
+  const box=el('div','react-box react-idle','לחצו כאן כדי להתחיל');
+  p.append(status,box);
+  const ctr=el('div','controls');const reset=el('button','btn ghost','איפוס שיא');ctr.append(reset);p.append(ctr);
+  p.append(howBox('מהירות תגובה',[
+    'לוחצים על הריבוע כדי להתחיל. הוא יהיה אדום — חכו.',
+    'ברגע שהריבוע נהפך לירוק — לחצו מהר ככל האפשר!',
+    'המשחק מודד את זמן התגובה שלכם במילישניות. השיא נשמר גם אחרי סגירת הדפדפן — נסו לשבור אותו!'
+  ]));
+  root.append(p);
+
+  function init(){state='idle';rounds=0;status.textContent=T(best?('🏆 השיא שלכם: '+best+' מ"ש'):'בדקו את מהירות התגובה שלכם');box.className='react-box react-idle';box.textContent=T('לחצו כאן כדי להתחיל');}
+  box.onclick=()=>{
+    if(state==='idle'||state==='result'){
+      state='wait';box.className='react-box react-wait';box.textContent=T('חכו לירוק…');
+      timer=setTimeout(()=>{state='go';box.className='react-box react-go';box.textContent=T('עכשיו! לחצו!');startTime=Date.now();},1200+Math.random()*2500);
+    }else if(state==='wait'){
+      clearTimeout(timer);state='idle';box.className='react-box react-idle';box.textContent=T('מוקדם מדי! לחצו שוב');
+    }else if(state==='go'){
+      const ms=Date.now()-startTime;state='result';
+      const isRecord=updateHigh('reaction',ms,false);
+      if(isRecord)best=ms;
+      box.className='react-box react-idle';box.textContent=T(ms+' מ"ש · לחצו לסיבוב נוסף');
+      if(isRecord)status.textContent=T('🎉 שיא חדש! '+ms+' מ"ש');
+      else status.textContent=T('זמן: '+ms+' מ"ש · שיא: '+best+' מ"ש');
+    }
+  };
+  reset.onclick=()=>{best=null;setHigh('reaction','');try{localStorage.removeItem('hs_reaction');}catch(e){}init();};
+  init();
+};
+
+/* ============================================================
+   18) SUDOKU 9x9 (classic, with generator + solver)
+   ============================================================ */
+builders.sudoku9 = function(root){
+  let solution,puzzle,cur;
+  const p=panel();
+  const status=el('div','status');
+  const g=el('div','sudoku9');
+  p.append(status,g);
+  const ctr=el('div','controls');
+  const check=el('button','btn','בדיקה');
+  const reset=el('button','btn ghost','חידה חדשה');
+  ctr.append(check,reset);p.append(ctr);
+  p.append(howBox('סודוקו קלאסי',[
+    'מלאו את הלוח בספרות 1 עד 9.',
+    'בכל שורה, בכל טור ובכל ריבוע 3×3 — כל ספרה מופיעה פעם אחת בלבד.',
+    'הספרות האפורות נתונות מראש. לחצו "בדיקה" כדי לוודא שפתרתם נכון.'
+  ]));
+  root.append(p);
+
+  function solve(bd){
+    const find=()=>{for(let i=0;i<81;i++)if(bd[i]===0)return i;return -1;};
+    const ok=(pos,v)=>{
+      const r=Math.floor(pos/9),c=pos%9;
+      for(let i=0;i<9;i++){if(bd[r*9+i]===v||bd[i*9+c]===v)return false;}
+      const br=Math.floor(r/3)*3,bc=Math.floor(c/3)*3;
+      for(let y=0;y<3;y++)for(let x=0;x<3;x++)if(bd[(br+y)*9+bc+x]===v)return false;
+      return true;
+    };
+    const pos=find();if(pos<0)return true;
+    const nums=[1,2,3,4,5,6,7,8,9].sort(()=>Math.random()-.5);
+    for(const v of nums){if(ok(pos,v)){bd[pos]=v;if(solve(bd))return true;bd[pos]=0;}}
+    return false;
+  }
+  function gen(){
+    const bd=Array(81).fill(0);solve(bd);solution=bd.slice();
+    puzzle=bd.slice();
+    // remove ~48 cells (medium)
+    const idx=[...Array(81).keys()].sort(()=>Math.random()-.5);
+    let removed=0;
+    for(const i of idx){if(removed>=48)break;puzzle[i]=0;removed++;}
+    cur=puzzle.slice();
+  }
+  function init(){gen();status.textContent=T('מלאו את הלוח');draw();}
+  function draw(){
+    g.innerHTML='';
+    for(let i=0;i<81;i++){
+      const inp=document.createElement('input');
+      inp.type='text';inp.inputMode='numeric';inp.maxLength=1;
+      const c=i%9,r=Math.floor(i/9);
+      if(c===2||c===5)inp.classList.add('br');
+      if(r===2||r===5)inp.classList.add('bb');
+      if(puzzle[i]!==0){inp.value=puzzle[i];inp.readOnly=true;inp.className+=' given';}
+      else{inp.value=cur[i]?cur[i]:'';
+        inp.oninput=()=>{inp.value=inp.value.replace(/[^1-9]/g,'');cur[i]=parseInt(inp.value||'0');inp.classList.remove('bad');};
+      }
+      g.append(inp);
+    }
+  }
+  check.onclick=()=>{
+    const inputs=g.querySelectorAll('input');let full=true,ok=true;
+    inputs.forEach((inp,i)=>{
+      inp.classList.remove('bad');
+      const v=parseInt(inp.value||'0');
+      if(v===0){full=false;return;}
+      if(v!==solution[i]){ok=false;if(!inp.readOnly)inp.classList.add('bad');}
+    });
+    if(!full)status.textContent=T('יש עוד משבצות ריקות');
+    else if(ok)status.textContent=T('🎉 כל הכבוד! פתרתם נכון');
+    else status.textContent=T('יש טעויות (באדום) — נסו שוב');
+  };
+  reset.onclick=init;init();
+};
+
+/* ============================================================
+   19) SNAKES & LADDERS (you vs computer)
+   ============================================================ */
+builders.snakes = function(root){
+  const SIZE=100;
+  const JUMPS={4:14,9:31,20:38,28:84,40:59,51:67,63:81,71:91, 17:7,54:34,62:19,64:60,87:24,93:73,95:75,98:79};
+  const FACE=['','⚀','⚁','⚂','⚃','⚄','⚅'];
+  let pos,turn,over;
+  const p=panel();
+  const status=el('div','status');
+  const wrap=el('div','snk-wrap');
+  const grid=el('div','snk');
+  wrap.append(grid);
+  const area=el('div','dice-area');
+  const dice=el('div','dice','🎲');
+  const rollBtn=el('button','btn','גלגלו את הקוביה 🎲');
+  area.append(dice,rollBtn);
+  p.append(status,wrap,area);
+  const ctr=el('div','controls');const reset=el('button','btn ghost','משחק חדש');ctr.append(reset);p.append(ctr);
+  p.append(howBox('סולמות וחבלים',[
+    'אתם 🔵 והמחשב 🔴, מתחילים ממשבצת 1.',
+    'מגלגלים קוביה ומתקדמים. סולם 🪜 מעלה אתכם למעלה, נחש 🐍 מחליק אתכם למטה.',
+    'הראשון שמגיע למשבצת 100 — מנצח!'
+  ]));
+  root.append(p);
+
+  function init(){pos={you:0,cpu:0};turn='you';over=false;status.textContent=T('התור שלכם — גלגלו!');rollBtn.disabled=false;draw();}
+  function cellNumber(rowFromTop,col){
+    // boustrophedon numbering, 1 at bottom-left
+    const rowFromBottom=9-rowFromTop;
+    const base=rowFromBottom*10;
+    return (rowFromBottom%2===0)?(base+col+1):(base+(10-col));
+  }
+  function draw(){
+    grid.innerHTML='';
+    for(let r=0;r<10;r++)for(let c=0;c<10;c++){
+      const n=cellNumber(r,c);
+      const cell=el('div','sc '+((r+c)%2===0?'even':'odd'));
+      const lbl=el('span',null,String(n));lbl.style.position='absolute';lbl.style.top='2px';lbl.style.insetInlineStart='3px';lbl.style.opacity='.5';
+      cell.append(lbl);
+      if(JUMPS[n]){const isLad=JUMPS[n]>n;const m=el('div','lad',isLad?'🪜':'🐍');cell.append(m);}
+      let toks='';if(pos.you===n)toks+='🔵';if(pos.cpu===n)toks+='🔴';
+      if(toks){const t=el('div','tok',toks);cell.append(t);}
+      grid.append(cell);
+    }
+  }
+  function roll(who){
+    const n=1+Math.floor(Math.random()*6);
+    dice.classList.remove('roll');void dice.offsetWidth;dice.classList.add('roll');
+    dice.textContent=FACE[n];
+    let np=pos[who]+n;
+    if(np>SIZE)np=pos[who]; // must land exactly
+    else if(JUMPS[np])np=JUMPS[np];
+    pos[who]=np;draw();
+    return n;
+  }
+  rollBtn.onclick=()=>{
+    if(over||turn!=='you')return;
+    roll('you');
+    if(pos.you>=SIZE){status.textContent=T('🎉 ניצחתם! הגעתם ל-100');over=true;rollBtn.disabled=true;return;}
+    status.textContent=T('תור המחשב…');turn='cpu';rollBtn.disabled=true;
+    setTimeout(()=>{
+      roll('cpu');
+      if(pos.cpu>=SIZE){status.textContent=T('המחשב ניצח 🔴 — נסו שוב!');over=true;return;}
+      status.textContent=T('התור שלכם — גלגלו!');turn='you';rollBtn.disabled=false;
+    },800);
+  };
+  reset.onclick=init;init();
+};
+
+/* ============================================================
+   20) MASTERMIND (guess the color code)
+   ============================================================ */
+builders.mastermind = function(root){
+  const NC=6, LEN=4, MAXT=10;
+  let secret,current,rows,over;
+  const p=panel();
+  const status=el('div','status');
+  const rowsEl=el('div','mm-rows');
+  const palette=el('div','mm-palette');
+  const curRow=el('div','mm-row');
+  p.append(status,rowsEl);
+  // current guess pegs
+  const curPegs=[];
+  for(let i=0;i<LEN;i++){const peg=el('div','mm-peg');peg.onclick=()=>{current[i]=sel;paint();};curPegs.push(peg);curRow.append(peg);}
+  const submit=el('button','btn','בדיקה');submit.style.marginInlineStart='10px';curRow.append(submit);
+  p.append(curRow,palette);
+  let sel=0;
+  for(let c=0;c<NC;c++){const b=el('button','mm-c'+c+(c===0?' sel':''));b.onclick=()=>{sel=c;[...palette.children].forEach((x,i)=>x.classList.toggle('sel',i===c));};palette.append(b);}
+  const ctr=el('div','controls');const reset=el('button','btn ghost','משחק חדש');ctr.append(reset);p.append(ctr);
+  p.append(howBox('מהמם הצבעים',[
+    'המחשב בחר רצף סודי של 4 צבעים (מתוך 6).',
+    'בוחרים צבע מהלוח למטה, ולוחצים על המשבצות כדי לבנות ניחוש, ואז "בדיקה".',
+    'נקודה שחורה = צבע נכון במקום נכון. נקודה לבנה = צבע נכון במקום הלא נכון. יש 10 ניסיונות!'
+  ]));
+  root.append(p);
+
+  function init(){
+    secret=Array.from({length:LEN},()=>Math.floor(Math.random()*NC));
+    current=Array(LEN).fill(0);rows=[];over=false;sel=0;
+    [...palette.children].forEach((x,i)=>x.classList.toggle('sel',i===0));
+    status.textContent=T('נסו '+MAXT+' ניחושים');rowsEl.innerHTML='';paint();
+    submit.disabled=false;
+  }
+  function paint(){curPegs.forEach((peg,i)=>{peg.className='mm-peg filled mm-c'+current[i];});}
+  function score(guess){
+    let black=0,white=0;
+    const s=secret.slice(),gg=guess.slice();
+    for(let i=0;i<LEN;i++)if(gg[i]===s[i]){black++;s[i]=-1;gg[i]=-2;}
+    for(let i=0;i<LEN;i++){if(gg[i]<0)continue;const j=s.indexOf(gg[i]);if(j>=0){white++;s[j]=-1;}}
+    return {black,white};
+  }
+  submit.onclick=()=>{
+    if(over)return;
+    const guess=current.slice();
+    const {black,white}=score(guess);
+    const row=el('div','mm-row');
+    guess.forEach(c=>row.append(el('div','mm-peg filled mm-c'+c)));
+    const clue=el('div','mm-clue');
+    for(let i=0;i<black;i++)clue.append(el('span','black'));
+    for(let i=0;i<white;i++)clue.append(el('span','white'));
+    for(let i=black+white;i<LEN;i++)clue.append(el('span'));
+    row.append(clue);rowsEl.append(row);rows.push(guess);
+    if(black===LEN){status.textContent=T('🎉 ניצחתם! פיצחתם את הקוד ב-'+rows.length+' ניסיונות');over=true;submit.disabled=true;return;}
+    if(rows.length>=MAXT){over=true;submit.disabled=true;status.textContent=T('נגמרו הניסיונות 😟 — לחצו משחק חדש');
+      const rev=el('div','mm-row');secret.forEach(c=>rev.append(el('div','mm-peg filled mm-c'+c)));rowsEl.append(rev);return;}
+    status.textContent=T('ניסיון '+(rows.length+1)+' מתוך '+MAXT);
+  };
+  reset.onclick=init;init();
+};
+
+/* ============================================================
+   21) MATCH-3 JEWELS
+   ============================================================ */
+builders.match3 = function(root){
+  const N=7, GEMS=['💎','🔴','🟡','🟢','🟣','🔶'];
+  let grid,score,sel,over;
+  const p=panel();
+  const status=el('div','status');
+  const recEl=el('div','record-line');
+  const g=el('div','m3');g.style.gridTemplateColumns=`repeat(${N},1fr)`;
+  p.append(status,recEl,g);
+  const ctr=el('div','controls');const reset=el('button','btn','לוח חדש');ctr.append(reset);p.append(ctr);
+  p.append(howBox('יהלומים',[
+    'לוחצים על אבן חן, ואז על אבן צמודה כדי להחליף ביניהן.',
+    'המטרה: ליצור שורה או טור של שלוש אבנים זהות לפחות — והן ייעלמו.',
+    'אבנים חדשות נופלות מלמעלה. השיא שלכם נשמר גם אחרי סגירת הדפדפן — צברו כמה שיותר נקודות!'
+  ]));
+  root.append(p);
+
+  function showRecord(){const hi=getHigh('match3')||0;recEl.textContent=T('🏆 השיא שלכם: '+hi+' נקודות');}
+  function rnd(){return Math.floor(Math.random()*GEMS.length);}
+  function init(){
+    grid=Array.from({length:N},()=>Array.from({length:N},rnd));
+    while(findMatches().length){clearAndFill();}
+    score=0;sel=null;over=false;status.textContent=T('ניקוד: 0');showRecord();draw();
+  }
+  function draw(){
+    g.innerHTML='';
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+      const b=el('button',sel&&sel.r===r&&sel.c===c?'sel':null,GEMS[grid[r][c]]);
+      b.onclick=()=>click(r,c);g.append(b);
+    }
+    const isRec=score>0 && updateHigh('match3',score,true);
+    if(isRec)showRecord();
+    status.textContent=T((isRec&&score>0?'🎉 שיא חדש! ':'')+'ניקוד: '+score);
+  }
+  function click(r,c){
+    if(!sel){sel={r,c};draw();return;}
+    if(sel.r===r&&sel.c===c){sel=null;draw();return;}
+    if(Math.abs(sel.r-r)+Math.abs(sel.c-c)===1){
+      swap(sel,{r,c});
+      if(findMatches().length){resolve();}
+      else{swap(sel,{r,c});} // swap back if no match
+      sel=null;draw();
+    }else{sel={r,c};draw();}
+  }
+  function swap(a,b){const t=grid[a.r][a.c];grid[a.r][a.c]=grid[b.r][b.c];grid[b.r][b.c]=t;}
+  function findMatches(){
+    const m=new Set();
+    for(let r=0;r<N;r++)for(let c=0;c<N-2;c++){const v=grid[r][c];if(v===grid[r][c+1]&&v===grid[r][c+2]){m.add(r+','+c);m.add(r+','+(c+1));m.add(r+','+(c+2));}}
+    for(let c=0;c<N;c++)for(let r=0;r<N-2;r++){const v=grid[r][c];if(v===grid[r+1][c]&&v===grid[r+2][c]){m.add(r+','+c);m.add((r+1)+','+c);m.add((r+2)+','+c);}}
+    return [...m];
+  }
+  function clearAndFill(){
+    const m=findMatches();if(!m.length)return 0;
+    m.forEach(k=>{const [r,c]=k.split(',').map(Number);grid[r][c]=-1;});
+    for(let c=0;c<N;c++){
+      const col=[];for(let r=N-1;r>=0;r--)if(grid[r][c]>=0)col.push(grid[r][c]);
+      for(let r=N-1;r>=0;r--)grid[r][c]=col[N-1-r]!==undefined?col[N-1-r]:rnd();
+    }
+    return m.length;
+  }
+  function resolve(){
+    let chain=0;
+    let cleared=clearAndFill();
+    while(cleared){chain++;score+=cleared*10*chain;cleared=clearAndFill();}
+    draw();
+  }
+  reset.onclick=init;init();
+};
+
+/* ============================================================
+   22) ANAGRAM (unscramble the word)
+   ============================================================ */
+builders.anagram = function(root){
+  const BANK={
+    easy:['שלום','גינה','ספר','חבר','בית','פרח','חלון','דלת','כלב','חתול','שמש','ירח','כוכב','ים','גשם','עץ','אור','מים','לחם','חלב','דג','נר','דבש','גזר','תות','ענב','אגס','כוס','סיר','כובע','שעון','מיטה','כרית','בובה','כדור','נמלה','דבורה'],
+    medium:['משפחה','חופש','שמחה','אהבה','מוזיקה','שולחן','כיסא','מחשב','פרפר','עציץ','מפתח','ציפור','מכונית','אופניים','שמלה','נעליים','מטרייה','תמונה','מברשת','מגבת','סבון','מקרר','תנור','מזלג','סכין','כפית','צלחת','קערה','מחבת','פארק','חוף','נהר','אגם','יער','מדבר','שדה','כפר','רחוב','כביש','גשר','רכבת','מטוס'],
+    hard:['אוניברסיטה','טלוויזיה','מקלדת','פסנתר','אקורדיון','ארכיאולוגיה','ביולוגיה','גיאוגרפיה','היסטוריה','מתמטיקה','פילוסופיה','אסטרונומיה','דמוקרטיה','ממשלה','כלכלה','תעשייה','חקלאות','רפואה','אדריכלות','פסיכולוגיה','תיאטרון','תזמורת','מנצח','במאי','משורר','סופר','מהנדס','ממציא','נסיכה','ארמון','טירה','מבצר','ממלכה','חשמל','טכנולוגיה','תקשורת']
+  };
+  let level='easy', bag=[], word, slots, pool;
+  const p=panel();
+  const status=el('div','status');
+  const diffRow=el('div','diff-row');
+  const slotsEl=el('div','ana-slots');
+  const poolEl=el('div','ana-pool');
+  p.append(status,diffRow,slotsEl,poolEl);
+  const ctr=el('div','controls');
+  const hintBtn=el('button','btn ghost','💡 רמז');
+  const clear=el('button','btn ghost','נקה');
+  const reset=el('button','btn','מילה חדשה');
+  ctr.append(hintBtn,clear,reset);p.append(ctr);
+  p.append(howBox('בלבול אותיות',[
+    'בוחרים דרגת קושי למעלה (קל / בינוני / קשה).',
+    'האותיות של מילה התערבבו — לוחצים עליהן לפי הסדר הנכון כדי לבנות את המילה.',
+    'טעות? לוחצים על אות שכבר הנחתם למעלה כדי להחזיר רק אותה לבנק — או "נקה" כדי לאפס הכל.',
+    'נתקעתם? לחצו "💡 רמז" והמשחק ישים בשבילכם את האות הבאה במקום הנכון (במילה קשה — שתי אותיות).',
+    'בכל "מילה חדשה" מקבלים מילה אחרת — עד שנגמרות, ואז מתחילים סבב חדש.'
+  ]));
+  root.append(p);
+
+  function drawDiff(){
+    diffRow.innerHTML='';
+    [['easy','קל'],['medium','בינוני'],['hard','קשה']].forEach(([k,label])=>{
+      const b=el('button','diff-btn'+(level===k?' active':''),label);
+      b.onclick=()=>{level=k;bag=[];init();};
+      diffRow.append(b);
+    });
+  }
+  function refill(){bag=BANK[level].slice();for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}}
+  function nextWord(){if(!bag.length)refill();return bag.pop();}
+  function shuffle(s){let a=[...s];do{a.sort(()=>Math.random()-.5);}while(a.join('')===s&&s.length>1);return a;}
+  function init(){
+    drawDiff();
+    word=nextWord();
+    slots=[];pool=shuffle(word).map((ch,i)=>({ch,used:false,id:i}));
+    status.textContent=T('סדרו את האותיות למילה');
+    hintBtn.disabled=false;draw();
+  }
+  function placeCorrectNext(){
+    // if what's placed so far is already wrong, clear it first
+    for(let i=0;i<slots.length;i++){if(slots[i].ch!==word[i]){slots=[];pool.forEach(l=>l.used=false);break;}}
+    const pos=slots.length;
+    if(pos>=word.length)return false;
+    const need=word[pos];
+    // find an unused pool letter matching the needed character
+    const letter=pool.find(l=>!l.used && l.ch===need);
+    if(!letter)return false;
+    letter.used=true;slots.push(letter);
+    return true;
+  }
+  function useHint(){
+    const n=(level==='hard')?2:1;
+    let placed=0;
+    for(let k=0;k<n;k++){if(placeCorrectNext())placed++;else break;}
+    if(placed>0)status.textContent=T('רמז! הונחה האות הבאה במקום');
+    check();draw();
+  }
+  hintBtn.onclick=useHint;
+  function draw(){
+    slotsEl.innerHTML='';
+    for(let i=0;i<word.length;i++){
+      const s=el('div','ana-slot'+(slots[i]?' filled clickable':''),slots[i]?slots[i].ch:'');
+      if(slots[i]){
+        const idx=i;
+        s.title=T('לחצו כדי להחזיר את האות');
+        s.onclick=()=>{
+          const removed=slots.splice(idx,1)[0];
+          if(removed)removed.used=false;
+          status.textContent=T('סדרו את האותיות למילה');
+          draw();
+        };
+      }
+      slotsEl.append(s);
+    }
+    poolEl.innerHTML='';
+    pool.forEach(letter=>{
+      const b=el('button',null,letter.ch);b.disabled=letter.used;
+      b.onclick=()=>{if(letter.used||slots.length>=word.length)return;letter.used=true;slots.push(letter);check();draw();};
+      poolEl.append(b);
+    });
+    hintBtn.disabled=(slots.length>=word.length);
+  }
+  function check(){
+    if(slots.length===word.length){
+      const made=slots.map(s=>s.ch).join('');
+      if(made===word){status.textContent=T('🎉 כל הכבוד! המילה: '+word);hintBtn.disabled=true;}
+      else status.textContent=T('לא נכון 😟 לחצו "נקה" ונסו שוב');
+    }
+  }
+  clear.onclick=()=>{slots=[];pool.forEach(l=>l.used=false);status.textContent=T('סדרו את האותיות למילה');draw();};
+  reset.onclick=init;init();
+};
+
+/* ============================================================
+   23) LIGHTS OUT
+   ============================================================ */
+builders.lights = function(root){
+  const N=5;
+  let grid,moves,over;
+  const p=panel();
+  const status=el('div','status');
+  const g=el('div','lights');
+  p.append(status,g);
+  const ctr=el('div','controls');const reset=el('button','btn','לוח חדש');ctr.append(reset);p.append(ctr);
+  p.append(howBox('כבה אורות',[
+    'לוחצים על נורה — היא והשכנות שלה (למעלה, למטה, צד) מתחלפות בין דולק לכבוי.',
+    'המטרה: לכבות את כל הנורות בלוח.',
+    'דורש קצת חשיבה — אבל מאוד מספק כשמצליחים!'
+  ]));
+  root.append(p);
+
+  function init(){
+    grid=Array.from({length:N},()=>Array(N).fill(false));
+    // start from solved, apply random presses -> guaranteed solvable
+    for(let k=0;k<8+Math.floor(Math.random()*6);k++){press(Math.floor(Math.random()*N),Math.floor(Math.random()*N),true);}
+    moves=0;over=false;status.textContent=T('כבו את כל האורות');draw();
+  }
+  function press(r,c,silent){
+    [[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr,dc])=>{const nr=r+dr,nc=c+dc;if(nr>=0&&nr<N&&nc>=0&&nc<N)grid[nr][nc]=!grid[nr][nc];});
+    if(!silent){moves++;draw();
+      if(grid.every(row=>row.every(v=>!v))){over=true;status.textContent=T('🎉 ניצחתם! כיביתם הכל ב-'+moves+' לחיצות');}
+      else status.textContent=T('לחיצות: '+moves);
+    }
+  }
+  function draw(){
+    g.innerHTML='';
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+      const b=el('button',grid[r][c]?'on':'off');
+      b.onclick=()=>{if(!over)press(r,c);};
+      g.append(b);
+    }
+  }
+  reset.onclick=init;init();
+};
+</script>
+</body>
+</html>
